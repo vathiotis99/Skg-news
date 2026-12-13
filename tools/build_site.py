@@ -71,7 +71,7 @@ def head(title,desc,root):
 def header(root):
     return f'''<header class="top"><div class="wrap">
 <div class="bar"><a class="logo" href="{root}index.html">SKG <b>News</b></a><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#thessaloniki">Θεσσαλονίκη</a><a href="{root}index.html#athina">Αθήνα</a><a href="{root}index.html#eparxia">Επαρχία</a><a href="{root}index.html#koinonia">Κοινωνία</a><a href="{root}index.html#kairos">Καιρός</a><a href="{root}index.html#video">Βίντεο</a><a href="{root}diafimisi.html">Διαφήμιση</a></nav>
+<nav aria-label="Κατηγορίες"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#thessaloniki">Θεσσαλονίκη</a><a href="{root}index.html#athina">Αθήνα</a><a href="{root}index.html#eparxia">Επαρχία</a><a href="{root}index.html#koinonia">Κοινωνία</a><a href="{root}index.html#kairos">Καιρός</a><a href="{root}index.html#video">Βίντεο</a><a href="{root}psifoforia.html">Ψηφοφορία</a><a href="{root}diafimisi.html">Διαφήμιση</a></nav>
 </div></header>
 '''
 def ad(root,kind="wide"):
@@ -170,6 +170,7 @@ idx=head("SKG News","Ειδήσεις από τη Θεσσαλονίκη και 
 .cal small{{display:block;font-weight:400;opacity:.85;font-size:14px}}
 .limg{{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:block;background:var(--ad)}}
 .cr{{font-size:13px!important;color:var(--soft);margin:6px 0 14px!important}}
+.pollcta{{display:grid;gap:6px;border:2px solid var(--ink);border-radius:14px;padding:18px;margin-bottom:18px}}.pollcta b{{font:800 22px/1.15 Literata,serif}}.pollcta span{{color:var(--soft);font-size:15px}}.pollcta em{{font-style:normal;font-weight:700;color:var(--red)}}
 .go{{display:inline-flex;margin-top:18px;background:var(--ink);color:var(--bg);font-weight:700;border-radius:8px;padding:0 18px;min-height:44px;align-items:center}}
 @media(max-width:760px){{.lead{{grid-template-columns:minmax(0,1fr)}}}}
 .story{{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;padding-block:20px;border-bottom:1px solid var(--line)}}
@@ -198,7 +199,7 @@ idx=head("SKG News","Ειδήσεις από τη Θεσσαλονίκη και 
 </section>
 <div class="cols">
 <div><h2 class="sec">Τελευταία νέα <a href="#video">Βίντεο</a></h2><div id="feed">{feedhtml}</div></div>
-<aside><div class="sticky">{CAL}{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="arthra/{a["slug"]}.html">{E(a["title"])}</a></li>' for a in A[:4])}</ol>{ad("","box")}</div></aside>
+<aside><div class="sticky">{CAL}<a class="pollcta" href="psifoforia.html"><b>Ψηφοφορία αναγνωστών</b><span>Ποιο κόμμα θα ψηφίζατε αν γίνονταν σήμερα εκλογές; Ψηφίστε και δείτε τα αποτελέσματα.</span><em>Ψηφίστε →</em></a>{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="arthra/{a["slug"]}.html">{E(a["title"])}</a></li>' for a in A[:4])}</ol>{ad("","box")}</div></aside>
 </div>
 <section class="vids" id="video">
 <h2 class="sec">Βίντεο <span class="nav2"><button id="prev" aria-label="Προηγούμενο">‹</button><button id="next" aria-label="Επόμενο">›</button></span></h2>
@@ -224,6 +225,11 @@ document.getElementById('prev').onclick=()=>step(-1);document.getElementById('ne
 }}</script>
 '''+footer("")
 open(f"{OUT}/index.html","w").write(idx)
+
+# ---- poll page
+import sys; sys.path.insert(0,f'{OUT}/tools')
+from poll_page import build_poll
+build_poll(OUT,head,header,footer)
 
 # ---- advertising page
 adp=head("Διαφήμιση | SKG News","Διαφημιστείτε στο SKG News: banner, θέσεις στα άρθρα και χορηγούμενα βίντεο.","")+header("")+'''<style>
@@ -268,7 +274,7 @@ pp=head("Πολιτική απορρήτου | SKG News","Πολιτική απ�
 <p>Το SKG News σέβεται την ιδιωτικότητα των επισκεπτών του. Η σελίδα αυτή εξηγεί ποια στοιχεία μπορεί να συλλέγονται όταν επισκέπτεστε το skgnews24.gr.</p>
 <h2>Στοιχεία που συλλέγουμε</h2><p>Δεν ζητάμε εγγραφή και δεν συλλέγουμε προσωπικά στοιχεία μέσω του site. Ο πάροχος φιλοξενίας μπορεί να καταγράφει τεχνικά στοιχεία πρόσβασης (π.χ. διεύθυνση IP, τύπο συσκευής) για λόγους ασφάλειας και λειτουργίας.</p>
 <h2>Cookies και διαφημίσεις</h2><p>Στο μέλλον το site μπορεί να προβάλλει διαφημίσεις μέσω τρίτων, όπως το Google AdSense. Οι πάροχοι αυτοί, συμπεριλαμβανομένης της Google, μπορεί να χρησιμοποιούν cookies για να προβάλλουν διαφημίσεις με βάση προηγούμενες επισκέψεις σας σε αυτό ή άλλα sites. Μπορείτε να απενεργοποιήσετε τις εξατομικευμένες διαφημίσεις από τις Ρυθμίσεις διαφημίσεων της Google.</p>
-<h2>Φόρμα επικοινωνίας</h2><p>Όταν συμπληρώνετε τη φόρμα στη σελίδα «Διαφήμιση», τα στοιχεία που δίνετε (όνομα, επιχείρηση, τηλέφωνο, email, μήνυμα) αποστέλλονται μέσω της υπηρεσίας FormSubmit στη σύνταξη, μόνο για να απαντήσουμε στο αίτημά σας.</p><h2>Σύνδεσμοι προς άλλα sites</h2><p>Τα άρθρα μας περιέχουν συνδέσμους προς τις πηγές τους. Δεν ευθυνόμαστε για την πολιτική απορρήτου των sites αυτών.</p>
+<h2>Φόρμα επικοινωνίας</h2><p>Όταν συμπληρώνετε τη φόρμα στη σελίδα «Διαφήμιση», τα στοιχεία που δίνετε (όνομα, επιχείρηση, τηλέφωνο, email, μήνυμα) αποστέλλονται μέσω της υπηρεσίας FormSubmit στη σύνταξη, μόνο για να απαντήσουμε στο αίτημά σας.</p><h2>Ψηφοφορία αναγνωστών</h2><p>Στην ψηφοφορία ζητάμε το email σας μόνο για να μετρήσει μία ψήφος ανά άτομο. Μαζί με την ψήφο αποθηκεύουμε μόνο έναν κρυπτογραφημένο κωδικό (hash) του email, όχι το ίδιο το email. Το email αποθηκεύεται χωριστά, χωρίς την ψήφο, μόνο αν επιλέξετε να λαμβάνετε τα νέα μας. Τα στοιχεία αποθηκεύονται σε υπηρεσίες της Google. Για διαγραφή ή ερωτήσεις επικοινωνήστε μαζί μας μέσω της φόρμας στη σελίδα «Διαφήμιση».</p><h2>Σύνδεσμοι προς άλλα sites</h2><p>Τα άρθρα μας περιέχουν συνδέσμους προς τις πηγές τους. Δεν ευθυνόμαστε για την πολιτική απορρήτου των sites αυτών.</p>
 <h2>Αλλαγές</h2><p>Η πολιτική αυτή μπορεί να ενημερώνεται. Τελευταία ενημέρωση: Δεκέμβριος 2026.</p>
 </main>'''+footer("")
 open(f"{OUT}/aporrito.html","w").write(pp)

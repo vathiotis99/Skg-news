@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ψηφοφορία αναγνωστών | SKG News</title>
+<meta name="description" content="Ποιο κόμμα θα ψηφίζατε αν γίνονταν σήμερα εκλογές; Ψηφίστε στην ψηφοφορία αναγνωστών του SKG News.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TWN19HT6M9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-TWN19HT6M9");</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4588144281896748" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="bar"><a class="logo" href="index.html">SKG <b>News</b></a><span class="date" id="today"></span></div>
+<nav aria-label="Κατηγορίες"><a href="index.html#politiki">Πολιτική</a><a href="index.html#thessaloniki">Θεσσαλονίκη</a><a href="index.html#athina">Αθήνα</a><a href="index.html#eparxia">Επαρχία</a><a href="index.html#koinonia">Κοινωνία</a><a href="index.html#kairos">Καιρός</a><a href="index.html#video">Βίντεο</a><a href="psifoforia.html">Ψηφοφορία</a><a href="diafimisi.html">Διαφήμιση</a></nav>
+</div></header>
+<style>
+.pw{max-width:980px;padding-block:28px}.pw h1{font-size:clamp(30px,4.4vw,46px)}
+.note{background:var(--ad);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--soft);margin:14px 0 0}
+.count{display:flex;align-items:baseline;gap:10px;margin:22px 0 6px;flex-wrap:wrap}.count b{font:800 clamp(40px,7vw,64px)/1 Literata,serif;color:var(--red)}.count span{font-weight:700;font-size:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start;margin-top:18px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.opts{display:grid;gap:10px;border:0;padding:0;margin:0}
+.opt{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:56px}
+.opt:has(input:checked){border-color:var(--ink)}.opt input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.opt i{width:12px;height:12px;border-radius:50%;flex:none}.opt b{font-size:17px}.opt b{flex:1}.opt small{color:var(--soft);font-size:14px;text-align:right;overflow-wrap:anywhere}
+.fm{display:grid;gap:12px;margin-top:16px}.fm label.em{display:grid;gap:6px;font-weight:700}
+.fm input[type=email]{font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:48px}
+.fm .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft)}.fm .ck input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--red)}
+.fm button{font:700 17px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:10px;min-height:52px;cursor:pointer}
+.fm button:disabled{opacity:.5;cursor:default}
+.msg{font-weight:700;min-height:1.5em}.msg.err{color:var(--red)}
+.chart{border:1px solid var(--line);border-radius:16px;padding:20px}.chart h2{font-size:22px;margin-bottom:12px}
+.pie{display:block;width:min(100%,280px);margin:0 auto 14px}
+.leg{display:grid;gap:6px;list-style:none;margin:0;padding:0}.leg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}.leg i{width:12px;height:12px;border-radius:50%}.leg b{font-variant-numeric:tabular-nums}
+</style>
+<main class="wrap pw"><span class="kick">Ψηφοφορία αναγνωστών</span><h1>Αν γίνονταν σήμερα εκλογές, ποιο κόμμα θα ψηφίζατε;</h1>
+<p class="note">Διαδικτυακή ψηφοφορία των αναγνωστών του SKG News. <b>Δεν αποτελεί δημοσκόπηση</b> και δεν είναι αντιπροσωπευτική του εκλογικού σώματος. Μία ψήφος ανά email. Η σειρά των κομμάτων εμφανίζεται τυχαία.</p>
+<div class="count"><b id="tot">–</b><span>αναγνώστες έχουν ήδη ψηφίσει</span></div>
+<div class="grid">
+<form id="pf" novalidate><fieldset class="opts" id="opts"><legend style="position:absolute;left:-9999px">Επιλογή κόμματος</legend></fieldset>
+<div class="fm"><label class="em" for="pe">Το email σας (για να μετρήσει η ψήφος σας)<input id="pe" type="email" required autocomplete="email" placeholder="onoma@email.gr"></label>
+<label class="ck" for="pc"><input id="pc" type="checkbox" required><span>Συμφωνώ να καταχωριστεί η ψήφος μου. Το email δεν αποθηκεύεται μαζί με την ψήφο· κρατάμε μόνο κρυπτογραφημένο κωδικό για να μην ψηφίσει δεύτερη φορά. <a href="aporrito.html" style="text-decoration:underline">Πολιτική απορρήτου</a></span></label>
+<label class="ck" for="pn"><input id="pn" type="checkbox"><span>Θέλω να λαμβάνω τα νέα του SKG News στο email μου (προαιρετικό).</span></label>
+<button type="submit" id="pb">Ψηφίστε</button><p class="msg" id="pm" role="status"></p></div></form>
+<section class="chart" aria-label="Αποτελέσματα"><h2>Τα αποτελέσματα μέχρι τώρα</h2><svg class="pie" id="pie" viewBox="0 0 200 200" role="img" aria-label="Γράφημα πίτας αποτελεσμάτων"></svg><ul class="leg" id="leg"></ul></section>
+</div></main>
+<script>{
+const EP="";
+const P=[{"id": "nd", "n": "ΝΔ", "l": "Μητσοτάκης", "c": "#1f5fbf"}, {"id": "elas", "n": "ΕΛΑΣ", "l": "Τσίπρας", "c": "#d4231b"}, {"id": "pasok", "n": "ΠΑΣΟΚ", "l": "Ανδρουλάκης", "c": "#2e9e5b"}, {"id": "syriza", "n": "ΣΥΡΙΖΑ", "l": "Δούρου", "c": "#e08a00"}, {"id": "ellisi", "n": "Ελληνική Λύση", "l": "Βελόπουλος", "c": "#7a3fb0"}, {"id": "plefsi", "n": "Πλεύση Ελευθερίας", "l": "Κωνσταντοπούλου", "c": "#00a3a3"}, {"id": "mera25", "n": "ΜέΡΑ25", "l": "Βαρουφάκης", "c": "#c2185b"}, {"id": "foni", "n": "Φωνή Λογικής", "l": "Λατινοπούλου", "c": "#6d6d6d"}, {"id": "dimokrates", "n": "Δημοκράτες", "l": "Κασσελάκης", "c": "#8d6e2f"}];
+const $=id=>document.getElementById(id);
+const opts=[...P].sort(()=>Math.random()-.5);
+$('opts').insertAdjacentHTML('beforeend',opts.map(p=>`<label class="opt" for="o-${p.id}"><input type="radio" name="c" id="o-${p.id}" value="${p.id}"><i style="background:${p.c}"></i><b>${p.n}</b><small>${p.l}</small></label>`).join(''));
+const draw=r=>{
+ const tot=(r&&r.total)||0;$('tot').textContent=tot.toLocaleString('el-GR');
+ let a=-Math.PI/2,h='';
+ const rows=P.map(p=>({...p,v:(r&&r.counts&&r.counts[p.id])||0})).sort((x,y)=>y.v-x.v);
+ if(!tot){h='<circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="36"/><text x="100" y="106" text-anchor="middle" font-size="14" fill="currentColor">Καμία ψήφος ακόμα</text>'}
+ else rows.forEach(p=>{if(!p.v)return;const f=p.v/tot;if(f>=.9999){h+=`<circle cx="100" cy="100" r="80" fill="none" stroke="${p.c}" stroke-width="36"/>`;return}const b=a+f*2*Math.PI,L=f>.5?1:0;const x1=100+80*Math.cos(a),y1=100+80*Math.sin(a),x2=100+80*Math.cos(b),y2=100+80*Math.sin(b);h+=`<path d="M${x1} ${y1}A80 80 0 ${L} 1 ${x2} ${y2}" fill="none" stroke="${p.c}" stroke-width="36"/>`;a=b});
+ $('pie').innerHTML=h;
+ $('leg').innerHTML=rows.map(p=>`<li><i style="background:${p.c}"></i><span>${p.n} <small style="color:var(--soft)">(${p.l})</small></span><b>${tot?(100*p.v/tot).toFixed(1).replace('.',','):'0,0'}%</b></li>`).join('');
+};
+let voted=null;try{voted=localStorage.getItem('skg-poll-1')}catch(e){}
+if(!EP){draw(null);$('pm').textContent='Η ψηφοφορία ανοίγει σύντομα.';$('pb').disabled=true}
+else fetch(EP+'?action=results').then(r=>r.json()).then(draw).catch(()=>{draw(null);$('pm').textContent='Δεν φορτώθηκαν τα αποτελέσματα. Δοκιμάστε ξανά σε λίγο.'});
+if(EP&&voted){$('pb').disabled=true;$('pm').textContent='Έχετε ήδη ψηφίσει από αυτή τη συσκευή. Ευχαριστούμε!'}
+$('pf').addEventListener('submit',e=>{e.preventDefault();const m=$('pm');m.className='msg';
+ const c=(document.querySelector('input[name=c]:checked')||{}).value,em=$('pe').value.trim();
+ if(!c){m.className='msg err';m.textContent='Διαλέξτε ένα κόμμα.';return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.className='msg err';m.textContent='Γράψτε ένα έγκυρο email.';return}
+ if(!$('pc').checked){m.className='msg err';m.textContent='Πρέπει να συμφωνήσετε για να καταχωριστεί η ψήφος.';return}
+ $('pb').disabled=true;m.textContent='Καταχώριση…';
+ const q=new URLSearchParams({action:'vote',choice:c,email:em,consent:'1',news:$('pn').checked?'1':'0'});
+ fetch(EP+'?'+q).then(r=>r.json()).then(r=>{
+  if(r.error){m.className='msg err';m.textContent='Κάτι δεν πήγε καλά. Ελέγξτε το email και δοκιμάστε ξανά.';$('pb').disabled=false;return}
+  try{localStorage.setItem('skg-poll-1','1')}catch(e){}
+  m.textContent=r.already?'Αυτό το email έχει ήδη ψηφίσει. Δείτε τα αποτελέσματα.':'Ευχαριστούμε! Η ψήφος σας καταχωρίστηκε.';draw(r)})
+ .catch(()=>{m.className='msg err';m.textContent='Πρόβλημα σύνδεσης. Δοκιμάστε ξανά.';$('pb').disabled=false})});
+}</script>
+<footer><div class="wrap">
+<div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News και αναφέρουν πάντα τις πηγές τους.</p></div>
+<div class="fl"><a href="index.html#politiki">Πολιτική</a><a href="index.html#video">Βίντεο</a><a href="diafimisi.html">Διαφημιστείτε</a><a href="aporrito.html">Πολιτική απορρήτου</a></div>
+</div></footer>
+<script>{try{document.getElementById('today').textContent=new Date().toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){}}</script>
+</body></html>
