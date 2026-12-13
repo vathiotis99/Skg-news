@@ -1,10 +1,14 @@
 // SKG News – Ψηφοφορία αναγνωστών (Google Apps Script)
-// Επικολλήστε όλο αυτό στο Επεκτάσεις > Apps Script του Google Sheet και κάντε Ανάπτυξη ως Εφαρμογή ιστού (Πρόσβαση: Οποιοσδήποτε).
+// Νέο έργο στο script.google.com, επικόλληση, Ανάπτυξη ως Εφαρμογή ιστού (Πρόσβαση: Οποιοσδήποτε).
+// Το Google Sheet «SKG News Ψηφοφορία» δημιουργείται αυτόματα στο Drive σας με την πρώτη χρήση.
 var OPTIONS = ['nd','elas','pasok','syriza','ellisi','plefsi','mera25','foni','dimokrates'];
 var SALT = 'skgnews24-poll-1';
 
 function sheet_(name, header) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('SHEET_ID'), ss;
+  if (id) { ss = SpreadsheetApp.openById(id); }
+  else { ss = SpreadsheetApp.create('SKG News Ψηφοφορία'); props.setProperty('SHEET_ID', ss.getId()); }
   var sh = ss.getSheetByName(name);
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(header); }
   return sh;
@@ -42,3 +46,6 @@ function doGet(e) {
   } finally { lock.releaseLock(); }
   var res = results_(); res.ok = true; return out_(res);
 }
+
+// Τρέξτε αυτή μία φορά από τον editor για να δημιουργηθεί το Sheet και να δοθούν οι άδειες.
+function setup() { results_(); Logger.log(SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')).getUrl()); }
