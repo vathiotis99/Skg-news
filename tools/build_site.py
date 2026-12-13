@@ -3,7 +3,7 @@ import pathlib
 OUT=str(pathlib.Path(__file__).resolve().parent.parent)
 A=json.load(open(f"{OUT}/data/articles.json"))
 A.sort(key=lambda a:(a["date_iso"],a.get("order",0)),reverse=True)
-CATID={"Πολιτική":"politiki","Θεσσαλονίκη":"thessaloniki","Κοινωνία":"koinonia","Καιρός":"kairos"}
+CATID={"Πολιτική":"politiki","Θεσσαλονίκη":"thessaloniki","Αθήνα":"athina","Επαρχία":"eparxia","Κοινωνία":"koinonia","Οικονομία":"oikonomia","Καιρός":"kairos"}
 E=html.escape
 CSS=r""":root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#5b5f66,#a7abb2);--line:light-dark(#e3e3e3,#2a2c30);--red:#d4231b;--ad:light-dark(#f3f3f1,#1c1d20)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -71,7 +71,7 @@ def head(title,desc,root):
 def header(root):
     return f'''<header class="top"><div class="wrap">
 <div class="bar"><a class="logo" href="{root}index.html">SKG <b>News</b></a><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#thessaloniki">Θεσσαλονίκη</a><a href="{root}index.html#koinonia">Κοινωνία</a><a href="{root}index.html#kairos">Καιρός</a><a href="{root}index.html#video">Βίντεο</a><a href="{root}diafimisi.html">Διαφήμιση</a></nav>
+<nav aria-label="Κατηγορίες"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#thessaloniki">Θεσσαλονίκη</a><a href="{root}index.html#athina">Αθήνα</a><a href="{root}index.html#eparxia">Επαρχία</a><a href="{root}index.html#koinonia">Κοινωνία</a><a href="{root}index.html#kairos">Καιρός</a><a href="{root}index.html#video">Βίντεο</a><a href="{root}diafimisi.html">Διαφήμιση</a></nav>
 </div></header>
 '''
 def ad(root,kind="wide"):
