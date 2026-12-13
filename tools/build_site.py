@@ -73,17 +73,17 @@ def head(title,desc,root,img=None,url=None,typ="website"):
 def header(root):
     return f'''<header class="top"><div class="wrap">
 <div class="bar"><a class="logo" href="{root}index.html">SKG <b>News</b></a><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#thessaloniki">Θεσσαλονίκη</a><a href="{root}index.html#athina">Αθήνα</a><a href="{root}index.html#eparxia">Επαρχία</a><a href="{root}index.html#koinonia">Κοινωνία</a><a href="{root}index.html#kairos">Καιρός</a><a href="{root}index.html#video">Βίντεο</a><a href="{root}psifoforia.html">Ψηφοφορία</a><a href="{root}diafimisi.html">Διαφήμιση</a></nav>
+<nav aria-label="Κατηγορίες"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#thessaloniki">Θεσσαλονίκη</a><a href="{root}index.html#athina">Αθήνα</a><a href="{root}index.html#eparxia">Επαρχία</a><a href="{root}index.html#koinonia">Κοινωνία</a><a href="{root}index.html#kairos">Καιρός</a><a href="{root}psifoforia.html">Ψηφοφορία</a><a href="{root}diafimisi.html">Διαφήμιση</a></nav>
 </div></header>
 '''
 def ad(root,kind="wide"):
     if kind=="box":
         return f'<div class="adw"><small>Διαφήμιση</small><a class="ad box" href="{root}diafimisi.html#forma"><div><strong>Η επιχείρησή σου εδώ</strong><span>Προβολή σε όσους διαβάζουν τα νέα της Θεσσαλονίκης.</span></div><em>Μάθε πώς</em></a></div>'
-    return f'<div class="adw"><small>Διαφήμιση</small><a class="ad" href="{root}diafimisi.html#forma"><div><strong>Διαφημιστείτε στο SKG News</strong><span>Banner, θέσεις ανάμεσα στα άρθρα και χορηγούμενα βίντεο για τοπικές επιχειρήσεις.</span></div><em>Δείτε τις θέσεις</em></a></div>'
+    return f'<div class="adw"><small>Διαφήμιση</small><a class="ad" href="{root}diafimisi.html#forma"><div><strong>Διαφημιστείτε στο SKG News</strong><span>Banner και θέσεις ανάμεσα στα άρθρα για τοπικές επιχειρήσεις.</span></div><em>Δείτε τις θέσεις</em></a></div>'
 def footer(root):
     return f'''<footer><div class="wrap">
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
-<div class="fl"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#video">Βίντεο</a><a href="{root}diafimisi.html">Διαφημιστείτε</a><a href="{root}aporrito.html">Πολιτική απορρήτου</a></div>
+<div class="fl"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}diafimisi.html">Διαφημιστείτε</a><a href="{root}aporrito.html">Πολιτική απορρήτου</a></div>
 </div></footer>
 <script>{{try{{document.getElementById('today').textContent=new Date().toLocaleDateString('el-GR',{{weekday:'long',day:'numeric',month:'long',year:'numeric'}})}}catch(e){{}}}}</script>
 </body></html>
@@ -133,7 +133,6 @@ _seen=set()
 for f in feed:
     c=CATID.get(f["k"],"")
     if c and c not in _seen and c!="politiki": f["id"]=c; _seen.add(c)
-feed.append({"t":"Κασσελάκης στον FM100: Όρος για συνεργασία η κατάργηση των ασυλιών","k":"Πολιτική · Βίντεο 56″","d":"Ο πρόεδρος των Δημοκρατών έθεσε ως προϋπόθεση την κατάργηση του άρθρου 86. Δείτε το απόσπασμα της συνέντευξης.","v":3,"id":""})
 def item(f,i):
     idattr=f' id="{f["id"]}"' if f.get("id") else ""
     if "v" in f:
@@ -203,13 +202,10 @@ idx=head("SKG News – "+L["title"],L["lead"],"",img=L["img"]["u"],url="https://
 </section>
 {POLL}
 <div class="cols">
-<div><h2 class="sec">Τελευταία νέα <a href="#video">Βίντεο</a></h2><div id="feed">{feedhtml}</div></div>
+<div><h2 class="sec">Τελευταία νέα</h2><div id="feed">{feedhtml}</div></div>
 <aside><div class="sticky">{CAL}{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="arthra/{a["slug"]}.html">{E(a["title"])}</a></li>' for a in A[:4])}</ol>{ad("","box")}</div></aside>
 </div>
-<section class="vids" id="video">
-<h2 class="sec">Βίντεο <span class="nav2"><button id="prev" aria-label="Προηγούμενο">‹</button><button id="next" aria-label="Επόμενο">›</button></span></h2>
-<div class="rail" id="rail">{"".join(f'<figure><video id="rv{v}" controls playsinline preload="none" poster="img/clip{v}.jpg" src="v/clip{v}.mp4"></video><figcaption>Κασσελάκης στον FM100: {E(t)}</figcaption></figure>' for v,t in vids)}</div>
-</section>
+
 </main>
 <script>{{
 const tr=document.getElementById('track'),ds=[...document.querySelectorAll('#dots button')],n=ds.length;let cur=0,timer;
@@ -222,11 +218,6 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const restart=()=>{{clearInterval(timer);if(!reduce)timer=setInterval(()=>go(cur+1),5000)}};
 const sl=document.querySelector('.sl');sl.addEventListener('mouseenter',()=>clearInterval(timer));sl.addEventListener('mouseleave',restart);sl.addEventListener('touchstart',()=>clearInterval(timer),{{passive:true}});sl.addEventListener('touchend',restart);
 mark();restart();
-const rail=document.getElementById('rail');
-const play=v=>{{const el=document.getElementById('rv'+v);document.getElementById('video').scrollIntoView({{behavior:'smooth'}});el.scrollIntoView({{behavior:'smooth',block:'nearest',inline:'start'}});try{{const p=el.play();p&&p.catch(()=>{{}})}}catch(e){{}}}};
-document.getElementById('feed').addEventListener('click',e=>{{const t=e.target.closest('[data-v]');if(t)play(t.dataset.v)}});
-const step=d=>rail.scrollBy({{left:d*rail.clientWidth*0.8,behavior:'smooth'}});
-document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
 }}</script>
 '''+footer("")
 open(f"{OUT}/index.html","w").write(idx)
