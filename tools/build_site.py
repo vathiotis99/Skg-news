@@ -3,7 +3,7 @@ import pathlib
 OUT=str(pathlib.Path(__file__).resolve().parent.parent)
 A=json.load(open(f"{OUT}/data/articles.json"))
 A.sort(key=lambda a:(a["date_iso"],a.get("order",0)),reverse=True)
-CATID={"Πολιτική":"politiki","Θεσσαλονίκη":"thessaloniki","Αθήνα":"athina","Επαρχία":"eparxia","Κοινωνία":"koinonia","Οικονομία":"oikonomia","Καιρός":"kairos"}
+CATID={"Πολιτική":"politiki","Θεσσαλονίκη":"thessaloniki","Αθήνα":"athina","Επαρχία":"eparxia","Κοινωνία":"koinonia","Οικονομία":"oikonomia","Καιρός":"kairos","Ομογένεια":"omogeneia"}
 E=html.escape
 CSS=r""":root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#5b5f66,#a7abb2);--line:light-dark(#e3e3e3,#2a2c30);--red:#d4231b;--ad:light-dark(#f3f3f1,#1c1d20)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -13,7 +13,8 @@ h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.08;margin:0}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.top{border-bottom:3px solid var(--ink)}
+.top{border-bottom:3px solid var(--ink);position:relative}
+@media(max-width:700px){.top .date{display:none}#wx{position:absolute;right:16px;top:14px;margin:0}}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
 .logo{font:800 clamp(30px,5vw,46px)/1 Literata,Georgia,serif;letter-spacing:-.02em}
 .logo b{color:var(--red)}
@@ -65,7 +66,7 @@ def head(title,desc,root,img=None,url=None,typ="website"):
 <meta name="description" content="{E(desc)}">
 {og}
 {FONTS}
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=4">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TWN19HT6M9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-TWN19HT6M9");</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4588144281896748" crossorigin="anonymous"></script>
 </head>
@@ -74,7 +75,7 @@ def head(title,desc,root,img=None,url=None,typ="website"):
 def header(root):
     return f'''<header class="top"><div class="wrap">
 <div class="bar"><a class="logo" href="/">SKG <b>News</b></a><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="/#politiki">Πολιτική</a><a href="/#thessaloniki">Θεσσαλονίκη</a><a href="/#athina">Αθήνα</a><a href="/#eparxia">Επαρχία</a><a href="/#koinonia">Κοινωνία</a><a href="/#kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><span class="wx" id="wx" aria-live="polite"></span></nav>
+<nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/omogeneia">Ομογένεια</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><span class="wx" id="wx" aria-live="polite" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></span></nav>
 </div></header>
 '''
 def ad(root,kind="wide"):
@@ -84,25 +85,25 @@ def ad(root,kind="wide"):
 def footer(root):
     return f'''<footer><div class="wrap">
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
-<div class="fl"><a href="/#politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
+<div class="fl"><a href="/politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
 </div></footer>
 <script>
 {{const W=document.getElementById('wx');if(W){{
 const D={{0:['Αίθριος','s'],1:['Κυρίως αίθριος','s'],2:['Λίγα σύννεφα','p'],3:['Συννεφιά','c'],45:['Ομίχλη','c'],48:['Ομίχλη','c'],51:['Ψιχάλα','r'],53:['Ψιχάλα','r'],55:['Ψιχάλα','r'],61:['Βροχή','r'],63:['Βροχή','r'],65:['Δυνατή βροχή','r'],66:['Παγωμένη βροχή','r'],67:['Παγωμένη βροχή','r'],71:['Χιόνι','n'],73:['Χιόνι','n'],75:['Πυκνό χιόνι','n'],77:['Χιόνι','n'],80:['Μπόρες','r'],81:['Μπόρες','r'],82:['Ισχυρές μπόρες','r'],85:['Χιονόπτωση','n'],86:['Χιονόπτωση','n'],95:['Καταιγίδα','t'],96:['Καταιγίδα','t'],99:['Καταιγίδα','t']}};
-const I={{s:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#f5a623"/><g stroke="#f5a623" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>',
-p:'<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4" fill="#f5a623"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 19z" fill="#aab4c0"/></svg>',
-c:'<svg viewBox="0 0 24 24"><path d="M6 19h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 19z" fill="#8f9aa6"/></svg>',
-r:'<svg viewBox="0 0 24 24"><path d="M6 15h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 15z" fill="#8f9aa6"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="#2f7de1" stroke-width="2" stroke-linecap="round"/></svg>',
-n:'<svg viewBox="0 0 24 24"><path d="M6 15h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 15z" fill="#8f9aa6"/><g fill="#7fb2f0"><circle cx="8" cy="19" r="1.5"/><circle cx="12" cy="21" r="1.5"/><circle cx="16" cy="19" r="1.5"/></g></svg>',
-t:'<svg viewBox="0 0 24 24"><path d="M6 14h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 14z" fill="#6d7783"/><path d="M13 14l-3 5h3l-2 4 5-6h-3l2-3z" fill="#f5c400"/></svg>'}};
-const show=(city,t,code)=>{{const d=D[code]||['',"c"];W.innerHTML=I[d[1]]+'<span></span><small></small>';W.children[1].textContent=Math.round(t)+'°';W.children[2].textContent=(city?city+' · ':'')+d[0]}};
+const I={{s:'<svg width="20" height="20" viewBox="0 0 24 24" style="width:20px;height:20px;flex:none"><circle cx="12" cy="12" r="5" fill="#f5a623"/><g stroke="#f5a623" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>',
+p:'<svg width="20" height="20" viewBox="0 0 24 24" style="width:20px;height:20px;flex:none"><circle cx="9" cy="9" r="4" fill="#f5a623"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 19z" fill="#aab4c0"/></svg>',
+c:'<svg width="20" height="20" viewBox="0 0 24 24" style="width:20px;height:20px;flex:none"><path d="M6 19h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 19z" fill="#8f9aa6"/></svg>',
+r:'<svg width="20" height="20" viewBox="0 0 24 24" style="width:20px;height:20px;flex:none"><path d="M6 15h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 15z" fill="#8f9aa6"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="#2f7de1" stroke-width="2" stroke-linecap="round"/></svg>',
+n:'<svg width="20" height="20" viewBox="0 0 24 24" style="width:20px;height:20px;flex:none"><path d="M6 15h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 15z" fill="#8f9aa6"/><g fill="#7fb2f0"><circle cx="8" cy="19" r="1.5"/><circle cx="12" cy="21" r="1.5"/><circle cx="16" cy="19" r="1.5"/></g></svg>',
+t:'<svg width="20" height="20" viewBox="0 0 24 24" style="width:20px;height:20px;flex:none"><path d="M6 14h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 14z" fill="#6d7783"/><path d="M13 14l-3 5h3l-2 4 5-6h-3l2-3z" fill="#f5c400"/></svg>'}};
+const show=(city,t,code)=>{{const d=D[code]||['',"c"];W.innerHTML=I[d[1]]+'<span style="font-size:24px;font-weight:800;line-height:1"></span><small style="font-size:13px;font-weight:500;color:#666"></small>';W.children[1].textContent=Math.round(t)+'°';W.children[2].textContent=(city?city+' · ':'')+d[0]}};
 const get=(lat,lon,city)=>fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&timezone=auto').then(r=>r.json()).then(j=>show(city,j.current.temperature_2m,j.current.weather_code));
 const fb=()=>get(40.64,22.94,'Θεσσαλονίκη').catch(()=>{{}});
-let c=null;try{{c=JSON.parse(sessionStorage.getItem('skg-loc')||'null')}}catch(e){{}}
+let c=null;try{{c=JSON.parse(sessionStorage.getItem('skg-loc2')||'null')}}catch(e){{}}
 if(c){{get(c.la,c.lo,c.ci).catch(fb)}}else{{
 fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=el').then(r=>r.json()).then(g=>{{
- const la=g.latitude,lo=g.longitude,ci=g.city||g.locality||'';if(typeof la!=='number'||g.countryCode&&g.countryCode!=='GR'&&!la)throw 0;
- try{{sessionStorage.setItem('skg-loc',JSON.stringify({{la,lo,ci}}))}}catch(e){{}}return get(la,lo,ci)}}).catch(fb)}}
+ const la=g.latitude,lo=g.longitude,ci=(g.locality||g.city||'').replace(/^Δήμος\\s+/,'').split(' - ')[0];if(typeof la!=='number'||g.countryCode&&g.countryCode!=='GR'&&!la)throw 0;
+ try{{sessionStorage.setItem('skg-loc2',JSON.stringify({{la,lo,ci}}))}}catch(e){{}}return get(la,lo,ci)}}).catch(fb)}}
 }}}}
 </script>
 <script>{{try{{document.getElementById('today').textContent=new Date().toLocaleDateString('el-GR',{{weekday:'long',day:'numeric',month:'long',year:'numeric'}})}}catch(e){{}}}}</script>
@@ -241,6 +242,17 @@ mark();restart();
 }}</script>
 '''+footer("")
 open(f"{OUT}/index.html","w").write(idx)
+
+# ---- category pages
+for cname,cid in CATID.items():
+    arts=[a for a in A if a["cat"]==cname]
+    lst="".join(item({"t":a["title"],"k":a["date"],"d":a["lead"],"u":f"/arthra/{a['slug']}","im":a["img"]["u"]},i)+(ad("") if i in (1,4) else "") for i,a in enumerate(arts)) or '<p style="padding-block:24px;color:var(--soft)">Σύντομα νέα άρθρα σε αυτή την κατηγορία.</p>'
+    pg=head(f"{cname} | SKG News",f"Όλες οι ειδήσεις για {cname} από το SKG News.","",url=f"https://skgnews24.gr/{cid}")+header("")+f'''<div class="wrap">{ad("")}</div>
+<style>.story{{display:grid;gap:18px;padding-block:20px;border-bottom:1px solid var(--line)}}.story.text{{grid-template-columns:200px minmax(0,1fr)}}.story .th img{{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--ad)}}@media(max-width:560px){{.story.text{{grid-template-columns:minmax(0,1fr)}}}}.story h2{{font-size:clamp(22px,2.6vw,28px)}}.story h2 a:hover{{color:var(--red)}}.story p{{margin:10px 0 0;color:var(--soft)}}.rm{{display:inline-block;margin-top:10px;font-weight:700;color:var(--red)}}.ch{{padding-block:28px 8px}}.ch h1{{font-size:clamp(34px,5vw,54px)}}.ch p{{color:var(--soft);margin:8px 0 0}}</style>
+<main class="wrap"><div class="ch"><h1>{E(cname)}</h1><p>{len(arts)} {"άρθρο" if len(arts)==1 else "άρθρα"}</p></div>
+<div class="cols"><div>{lst}</div><aside><div class="sticky">{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="/arthra/{b["slug"]}">{E(b["title"])}</a></li>' for b in A[:4])}</ol></div></aside></div></main>
+'''+footer("")
+    open(f"{OUT}/{cid}.html","w").write(pg)
 
 # ---- poll page
 import sys; sys.path.insert(0,f'{OUT}/tools')
