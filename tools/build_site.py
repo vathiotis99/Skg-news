@@ -3,7 +3,7 @@ import pathlib
 OUT=str(pathlib.Path(__file__).resolve().parent.parent)
 A=json.load(open(f"{OUT}/data/articles.json"))
 A.sort(key=lambda a:(a["date_iso"],a.get("order",0)),reverse=True)
-CATID={"Πολιτική":"politiki","Θεσσαλονίκη":"thessaloniki","Αθήνα":"athina","Επαρχία":"eparxia","Κοινωνία":"koinonia","Οικονομία":"oikonomia","Καιρός":"kairos","Ομογένεια":"omogeneia"}
+CATID={"Πολιτική":"politiki","Θεσσαλονίκη":"thessaloniki","Αθήνα":"athina","Επαρχία":"eparxia","Κοινωνία":"koinonia","Οικονομία":"oikonomia","Καιρός":"kairos","Ομογένεια":"omogeneia","Διεθνή":"diethni"}
 E=html.escape
 CSS=r""":root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#5b5f66,#a7abb2);--line:light-dark(#e3e3e3,#2a2c30);--red:#d4231b;--ad:light-dark(#f3f3f1,#1c1d20)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -76,7 +76,7 @@ def head(title,desc,root,img=None,url=None,typ="website"):
 def header(root):
     return f'''<header class="top"><div class="wrap">
 <div class="bar"><a class="logo" href="/">SKG <b>News</b></a><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/omogeneia">Ομογένεια</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
+<nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/omogeneia">Ομογένεια</a><a href="/diethni">Διεθνή</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
 </div></header>
 '''
 def ad(root,kind="wide"):
@@ -90,7 +90,7 @@ def footer(root):
 </div></footer>
 <script>
 {{try{{const n=document.querySelector('nav[aria-label="Κατηγορίες"]');if(n){{let p=location.pathname.replace(/\\.html$/,'').replace(/\\/$/,'');
-if(p.startsWith('/arthra/')){{const k=document.querySelector('.art .kick');const m={{'Πολιτική':'/politiki','Θεσσαλονίκη':'/thessaloniki','Αθήνα':'/athina','Επαρχία':'/eparxia','Ομογένεια':'/omogeneia','Κοινωνία':'/koinonia','Καιρός':'/kairos'}};p=k&&m[k.textContent.trim()]||p}}
+if(p.startsWith('/arthra/')){{const k=document.querySelector('.art .kick');const m={{'Πολιτική':'/politiki','Θεσσαλονίκη':'/thessaloniki','Αθήνα':'/athina','Επαρχία':'/eparxia','Ομογένεια':'/omogeneia','Διεθνή':'/diethni','Κοινωνία':'/koinonia','Καιρός':'/kairos'}};p=k&&m[k.textContent.trim()]||p}}
 const a=[...n.querySelectorAll('a:not(.wx)')].find(x=>x.getAttribute('href')===p);
 if(a){{a.setAttribute('aria-current','page');n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-16)}}}}}}catch(e){{}}}}
 </script>

@@ -14,7 +14,7 @@
 <body>
 <header class="top"><div class="wrap">
 <div class="bar"><a class="logo" href="/">SKG <b>News</b></a><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/omogeneia">Ομογένεια</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
+<nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/omogeneia">Ομογένεια</a><a href="/diethni">Διεθνή</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
 </div></header>
 <main class="wrap" style="padding-block:48px;max-width:760px"><span class="kick">Διαφήμιση</span><h1 style="font-size:clamp(30px,4vw,44px)">Ευχαριστούμε! Λάβαμε το αίτημά σας.</h1><p style="font-size:18px;color:var(--soft)">Θα επικοινωνήσουμε μαζί σας σύντομα για τιμές και διαθεσιμότητα.</p><a href="/" style="display:inline-flex;margin-top:12px;background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:0 20px;min-height:44px;align-items:center">Πίσω στις ειδήσεις</a></main><footer><div class="wrap">
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
@@ -22,7 +22,7 @@
 </div></footer>
 <script>
 {try{const n=document.querySelector('nav[aria-label="Κατηγορίες"]');if(n){let p=location.pathname.replace(/\.html$/,'').replace(/\/$/,'');
-if(p.startsWith('/arthra/')){const k=document.querySelector('.art .kick');const m={'Πολιτική':'/politiki','Θεσσαλονίκη':'/thessaloniki','Αθήνα':'/athina','Επαρχία':'/eparxia','Ομογένεια':'/omogeneia','Κοινωνία':'/koinonia','Καιρός':'/kairos'};p=k&&m[k.textContent.trim()]||p}
+if(p.startsWith('/arthra/')){const k=document.querySelector('.art .kick');const m={'Πολιτική':'/politiki','Θεσσαλονίκη':'/thessaloniki','Αθήνα':'/athina','Επαρχία':'/eparxia','Ομογένεια':'/omogeneia','Διεθνή':'/diethni','Κοινωνία':'/koinonia','Καιρός':'/kairos'};p=k&&m[k.textContent.trim()]||p}
 const a=[...n.querySelectorAll('a:not(.wx)')].find(x=>x.getAttribute('href')===p);
 if(a){a.setAttribute('aria-current','page');n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-16)}}}catch(e){}}
 </script>
