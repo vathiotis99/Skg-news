@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKG News</title>
+<meta name="claude:search" content="Ελληνικό site ειδήσεων με πρωτοσέλιδο, ροή ειδήσεων, άρθρα με κάθετα βίντεο και θέσεις διαφημίσεων (banner, πλαϊνό κουτί, ανάμεσα στα άρθρα). Λευκό φόντο, μαύρο κείμενο και κόκκινο χρώμα έμφασης, σαν ηλεκτρονική εφημερίδα ή news portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#5b5f66,#a7abb2);--line:light-dark(#e3e3e3,#2a2c30);--red:#d4231b;--ad:light-dark(#f3f3f1,#1c1d20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.08;margin:0}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.ad{background:var(--ad);border:1px dashed var(--line);display:grid;place-items:center;color:var(--soft);font-size:13px;text-align:center;border-radius:6px}
+.ad small{display:block;font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:3px solid var(--ink)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.logo{font:800 clamp(30px,5vw,46px)/1 Literata,Georgia,serif;letter-spacing:-.02em}
+.logo b{color:var(--red)}
+.date{color:var(--soft);font-size:14px}
+nav{display:flex;gap:22px;overflow-x:auto;padding-block:10px;border-top:1px solid var(--line);font-weight:700;font-size:15px}
+nav a{flex:none;padding-block:8px}nav a:hover,nav a:focus-visible{color:var(--red)}
+.ad-top{height:100px;margin-block:16px}
+.tick{display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;overflow:hidden;font-size:15px}
+.tick b{background:var(--red);color:#fff;padding:3px 10px;border-radius:4px;flex:none}
+.tick span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="bar"><a class="logo" href="#">SKG <b>News</b></a><span class="date" id="today"></span></div>
+  <nav aria-label="Κατηγορίες"><a href="#politiki">Πολιτική</a><a href="#oikonomia">Οικονομία</a><a href="#koinonia">Κοινωνία</a><a href="#thessaloniki">Θεσσαλονίκη</a><a href="#video">Βίντεο</a></nav>
+ </div>
+</header>
+
+<div class="wrap">
+ <div class="ad ad-top" aria-label="Θέση διαφήμισης"><div>Διαφήμιση<small>Banner 728×90 · κινητό 320×100</small></div></div>
+ <div class="tick"><b>Τώρα</b><span>Ο Στέφανος Κασσελάκης στον FM100: «Απαράβατη προϋπόθεση για συνεργασία η κατάργηση των ασυλιών»</span></div>
+</div>
+
+<style>
+.lead{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding-block:clamp(24px,4vw,48px)}
+.kick{color:var(--red);font-weight:700;font-size:14px;margin-bottom:10px;display:block}
+.lead h1{font-size:clamp(32px,4.6vw,52px)}
+.lead p{font-size:17px;color:var(--soft);max-width:62ch;margin:16px 0 0}
+.meta{font-size:14px;color:var(--soft);margin-top:14px}
+.phone{justify-self:center;width:min(100%,340px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 24px 50px -20px rgba(0,0,0,.45)}
+.phone video{width:100%;height:100%;display:block;object-fit:cover}
+@media(max-width:760px){.lead{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+ <section class="lead" id="politiki">
+  <div>
+   <span class="kick">Πολιτική · Συνέντευξη</span>
+   <h1>Κασσελάκης: «Κόκκινη γραμμή η κατάργηση των ασυλιών»</h1>
+   <p>Μιλώντας στην εκπομπή «100%» του FM100 Θεσσαλονίκης, ο πρόεδρος των Δημοκρατών – Προοδευτικό Κέντρο έθεσε ως όρο για κάθε συνεργασία την κατάργηση του άρθρου 86 και των βουλευτικών ασυλιών. Όπως είπε, χωρίς αυτό «δεν μιλάμε», ακόμη κι αν άλλα κόμματα συμφωνήσουν με τις οικονομικές του προτάσεις.</p>
+   <div class="meta">Από τη συνέντευξη στον FM100 · Βίντεο 56″</div>
+  </div>
+  <div class="phone"><video controls playsinline preload="metadata" poster="img/clip3.jpg" src="v/clip3.mp4"></video></div>
+ </section>
+
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,4vw,48px);border-top:1px solid var(--line);padding-top:28px}
+.sec{font:800 26px/1.1 Literata,Georgia,serif;margin:0 0 18px;display:flex;justify-content:space-between;align-items:baseline}
+.sec a{font:700 14px Inter,sans-serif;color:var(--red)}
+.story{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding-block:20px;border-bottom:1px solid var(--line)}
+.story img{width:150px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;cursor:pointer}
+.story h2{font-size:clamp(22px,2.6vw,28px)}
+.story p{margin:10px 0 0;color:var(--soft)}
+.story button{margin-top:12px;font:700 15px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 18px;cursor:pointer}
+.story button:focus-visible,.story img:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.ad-feed{height:120px;margin-block:20px}
+aside .ad{height:250px;margin-bottom:24px}
+aside .sticky{position:sticky;top:16px}
+.most{list-style:none;padding:0;margin:0 0 24px;counter-reset:m}
+.most li{counter-increment:m;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;padding-block:12px;border-bottom:1px solid var(--line);font-weight:700}
+.most li::before{content:counter(m);font:800 26px/1 Literata,serif;color:var(--red)}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}aside .sticky{position:static}}
+@media(max-width:520px){.story{grid-template-columns:110px minmax(0,1fr)}.story img{width:110px}}
+</style>
+ <div class="cols">
+  <div>
+   <h2 class="sec">Τελευταία νέα <a href="#video">Όλα τα βίντεο</a></h2>
+   <div id="feed"></div>
+  </div>
+  <aside>
+   <div class="sticky">
+    <div class="ad" aria-label="Θέση διαφήμισης"><div>Διαφήμιση<small>Κουτί 300×250</small></div></div>
+    <h2 class="sec">Δημοφιλή</h2>
+    <ol class="most" id="most"></ol>
+    <div class="ad" aria-label="Θέση διαφήμισης"><div>Διαφήμιση<small>Κουτί 300×250</small></div></div>
+   </div>
+  </aside>
+ </div>
+
+<style>
+.vids{padding-block:36px}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.rail figure{flex:0 0 min(62%,230px);scroll-snap-align:start;margin:0}
+.rail video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block;object-fit:cover}
+.rail figcaption{font-weight:700;margin-top:8px;font-size:15px;line-height:1.35}
+.nav2{display:flex;gap:8px}
+.nav2 button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+</style>
+ <section class="vids" id="video">
+  <h2 class="sec">Βίντεο <span class="nav2"><button id="prev" aria-label="Προηγούμενο">‹</button><button id="next" aria-label="Επόμενο">›</button></span></h2>
+  <div class="rail" id="rail"></div>
+ </section>
+</main>
+
+<style>
+footer{background:var(--ink);color:var(--bg);margin-top:20px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;padding-block:32px;font-size:14px}
+footer .logo{font-size:30px}
+footer p{margin:6px 0 0;opacity:.75;max-width:52ch}
+footer div:last-child{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-weight:700}
+</style>
+<footer>
+ <div class="wrap">
+  <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα πρώτα άρθρα βασίζονται στη συνέντευξη του Στ. Κασσελάκη στον FM100.</p></div>
+  <div><a href="#politiki">Πολιτική</a><a href="#video">Βίντεο</a><a href="#">Επικοινωνία</a><a href="#">Διαφημιστείτε</a><a href="#">Όροι χρήσης</a></div>
+ </div>
+</footer>
+
+<script>
+{
+const S=[
+ {v:3,t:"Κασσελάκης: «Κόκκινη γραμμή η κατάργηση των ασυλιών»",k:"Πολιτική",d:"Όρος για κάθε συνεργασία η κατάργηση του άρθρου 86. «Όλοι υπό τον νόμο. Το λέω ξεκάθαρα», σημείωσε.",len:"56″"},
+ {v:1,t:"«Μειωμένη φορολογία, μαχαίρι στη σπατάλη και κάθαρση στους θεσμούς»",k:"Οικονομία",d:"Σταθερό και απλό φορολογικό πλαίσιο σε βάθος δεκαετίας και τέλος στο κομματικό κράτος ζήτησε ο πρόεδρος των Δημοκρατών.",len:"48″"},
+ {v:4,t:"Αιχμές για τη σχέση εκτελεστικής και δικαστικής εξουσίας",k:"Πολιτική",d:"«Αυτό δεν είναι μια ευνομούμενη φιλελεύθερη δημοκρατία», είπε, αναφερόμενος στον διορισμό της ηγεσίας της δικαιοσύνης και στα Τέμπη.",len:"1′34″"},
+ {v:2,t:"«Δεν είναι καριέρα για μένα η πολιτική»",k:"Κοινωνία",d:"Ο κόσμος στα χωριά τον ρωτά «γιατί έμπλεξες, παιδί μου;». Η απάντησή του: «Πρέπει να μπλέξουμε για να ξεμπλέξουμε».",len:"48″"},
+ {v:5,t:"«Τελειώνει η μεταπολίτευση όπως την ξέραμε»",k:"Πολιτική",d:"Αν η συμμετοχή ανέβει από το 52% στο 65%, μιλάμε για 1,2 έως 1,5 εκατομμύρια περισσότερες ψήφους, υποστήριξε.",len:"47″"}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const feed=document.getElementById('feed');
+feed.innerHTML=S.map((s,i)=>`<article class="story" id="s${s.v}"><img src="img/clip${s.v}.jpg" alt="" tabindex="0" data-v="${s.v}"><div><span class="kick">${esc(s.k)} · Βίντεο ${esc(s.len)}</span><h2>${esc(s.t)}</h2><p>${esc(s.d)}</p><button type="button" data-v="${s.v}">▶ Δες το βίντεο</button></div></article>`+(i%2==1?'<div class="ad ad-feed" aria-label="Θέση διαφήμισης"><div>Διαφήμιση<small>Ανάμεσα στα άρθρα · 728×90 ή native</small></div></div>':'')).join('');
+document.getElementById('most').innerHTML=S.slice(0,4).map(s=>`<li><a href="#s${s.v}">${esc(s.t)}</a></li>`).join('');
+const rail=document.getElementById('rail');
+rail.innerHTML=S.map(s=>`<figure><video id="rv${s.v}" controls playsinline preload="none" poster="img/clip${s.v}.jpg" src="v/clip${s.v}.mp4"></video><figcaption>${esc(s.t)}</figcaption></figure>`).join('');
+const play=v=>{const el=document.getElementById('rv'+v);el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});document.getElementById('video').scrollIntoView({behavior:'smooth'});try{const p=el.play();p&&p.catch(()=>{})}catch(e){}};
+feed.addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t)play(t.dataset.v)});
+feed.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('img[data-v]'))play(e.target.dataset.v)});
+const step=d=>rail.scrollBy({left:d*rail.clientWidth*0.8,behavior:'smooth'});
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+rail.tabIndex=0;rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+document.getElementById('today').textContent=new Date().toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+</script>
+</body>
+</html>
