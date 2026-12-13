@@ -19,6 +19,12 @@
 .pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-block:20px 36px}
 .pk div{border:1px solid var(--line);border-radius:14px;padding:22px}.pk h3{font-size:24px;margin-bottom:8px}.pk p{color:var(--soft);margin:0}
 .pk b{display:block;color:var(--red);font-size:14px;margin-bottom:8px}
+.cf{border-top:3px solid var(--ink);padding-top:24px;max-width:820px}
+.cf form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.cf label{display:grid;gap:6px;font-weight:700;font-size:15px}.cf .full{grid-column:1/-1}
+.cf input,.cf select,.cf textarea{font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.cf input:focus-visible,.cf select:focus-visible,.cf textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.cf button{grid-column:1/-1;justify-self:start;font:700 16px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:8px;min-height:48px;padding:0 28px;cursor:pointer}
 </style><main class="wrap"><section class="hero"><span class="kick">Διαφήμιση</span><h1>Η επιχείρησή σου μπροστά στους αναγνώστες της Θεσσαλονίκης</h1><p>Το SKG News δημοσιεύει καθημερινά ειδήσεις για τη Θεσσαλονίκη και την Ελλάδα. Διάλεξε τη θέση που ταιριάζει στην επιχείρησή σου.</p></section>
 <div class="pk">
 <div><b>Σε κάθε σελίδα</b><h3>Banner κορυφής</h3><p>Η πρώτη διαφήμιση που βλέπει ο αναγνώστης, σε υπολογιστή και κινητό.</p></div>
@@ -26,7 +32,20 @@
 <div><b>Μέσα στη ροή</b><h3>Ανάμεσα στα άρθρα</h3><p>Εμφανίζεται ανάμεσα στις ειδήσεις και μέσα στα άρθρα.</p></div>
 <div><b>Κάθετο βίντεο</b><h3>Χορηγούμενο βίντεο</h3><p>Βίντεο για την επιχείρησή σου στην ενότητα Βίντεο, έτοιμο και για Reels/TikTok.</p></div>
 </div>
-<p class="meta">Για τιμές και διαθεσιμότητα επικοινωνήστε με τη σύνταξη του SKG News.</p>
+<section class="cf" id="forma"><h2 class="sec">Ζητήστε προσφορά</h2><p class="meta" style="margin:0 0 18px">Συμπληρώστε τη φόρμα και θα επικοινωνήσουμε μαζί σας για τιμές και διαθεσιμότητα.</p>
+<form action="https://formsubmit.co/vathiotistheo@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="Νέο αίτημα διαφήμισης – SKG News">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_next" value="https://skgnews24.gr/efxaristoume.html">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label for="f-name">Ονοματεπώνυμο<input id="f-name" name="Ονοματεπώνυμο" required autocomplete="name"></label>
+<label for="f-biz">Επιχείρηση<input id="f-biz" name="Επιχείρηση" required autocomplete="organization"></label>
+<label for="f-tel">Τηλέφωνο<input id="f-tel" name="Τηλέφωνο" type="tel" required autocomplete="tel"></label>
+<label for="f-mail">Email<input id="f-mail" name="email" type="email" required autocomplete="email"></label>
+<label for="f-pos" class="full">Θέση που σας ενδιαφέρει<select id="f-pos" name="Θέση"><option>Banner κορυφής</option><option>Πλαϊνό κουτί</option><option>Ανάμεσα στα άρθρα</option><option>Χορηγούμενο βίντεο</option><option>Δεν είμαι σίγουρος/η – θέλω πρόταση</option></select></label>
+<label for="f-msg" class="full">Μήνυμα<textarea id="f-msg" name="Μήνυμα" rows="4" placeholder="Πείτε μας λίγα λόγια για την επιχείρησή σας"></textarea></label>
+<button type="submit">Αποστολή</button>
+</form></section>
 </main><footer><div class="wrap">
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News και αναφέρουν πάντα τις πηγές τους.</p></div>
 <div class="fl"><a href="index.html#politiki">Πολιτική</a><a href="index.html#video">Βίντεο</a><a href="diafimisi.html">Διαφημιστείτε</a><a href="aporrito.html">Πολιτική απορρήτου</a></div>
