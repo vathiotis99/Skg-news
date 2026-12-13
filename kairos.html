@@ -45,10 +45,14 @@
 .tile h4{margin:0;font:600 13px Inter,sans-serif;opacity:.85;display:flex;gap:6px;align-items:center}
 .tile b{font:800 30px/1.05 Inter,sans-serif}.tile b small{font-size:15px;font-weight:700}
 .tile p{margin:0;font-size:13px;opacity:.8;line-height:1.35}
+.fcb.hero{position:relative;overflow:hidden;background-size:cover;background-position:center;min-height:230px;transition:background-image .3s}
+.fcb.hero>*{position:relative}
+.fcb.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.78) 70%)}
+.fccr{position:absolute!important;right:14px;top:10px;font-size:11px;color:rgba(255,255,255,.7);margin:0}.fccr a{text-decoration:underline}
 .fcnote{font-size:12px;color:#888;margin:10px 0 0}
 </style>
 <section class="fc" id="prognosi" aria-label="Πρόγνωση καιρού">
-<div class="fcb"><div class="fcnow" id="fcnow"><b>…</b><div>Φόρτωση πρόγνωσης…</div></div>
+<div class="fcb hero" id="fchero"><p class="fccr" id="fccr"></p><div class="fcnow" id="fcnow"><b>…</b><div>Φόρτωση πρόγνωσης…</div></div>
 <h2>🕒 Ωριαία πρόγνωση</h2><div class="fcrow" id="fch"></div></div>
 <div class="fcb"><h2>📅 Πρόγνωση καιρού 10 ημερών</h2><div class="fcrow" id="fcd" role="group" aria-label="Επιλέξτε ημέρα"></div>
 <div class="fcdet" id="fcdet" aria-live="polite"></div>
@@ -103,6 +107,17 @@ const dir=d=>['Β','ΒΑ','Α','ΝΑ','Ν','ΝΔ','Δ','ΒΔ'][Math.round((((d||
 const uvl=u=>u<3?'Χαμηλός':u<6?'Μέτριος':u<8?'Υψηλός':u<11?'Πολύ υψηλός':'Ακραίος';
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const R=Math.round;
+const C='https://commons.wikimedia.org/wiki/File:';
+const BG={
+snow:['https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Greece_winter_mountains_%28Unsplash%29.jpg/1280px-Greece_winter_mountains_%28Unsplash%29.jpg','Jason Blackeye','CC0','Greece_winter_mountains_(Unsplash).jpg'],
+night:['https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Starry_night_at_Mount_Everest.jpg/1280px-Starry_night_at_Mount_Everest.jpg','Matt Wier','CC BY-SA 3.0','Starry_night_at_Mount_Everest.jpg'],
+sun:['https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Forest_sunrise.jpg/1280px-Forest_sunrise.jpg','Peter Heeling','CC0','Forest_sunrise.jpg'],
+cloud:['https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Cloudy_sky_deep.jpg/1280px-Cloudy_sky_deep.jpg','Johnnybam','CC0','Cloudy_sky_deep.jpg'],
+rain:['https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/024-02_-_free_download_photo_of_people_shopping_and_walking_with_umbrellas_in_the_shopping_street_Steenweg_in_Utrecht_city_on_a_rainy_day_with_lighting_shop_shop_windows._Street_photography_in_high_resolution_photos_by_Fons_Heijnsbroek.tif/lossy-page1-1280px-thumbnail.tif.jpg','Fons Heijnsbroek','CC0','024-02_-_free_download_photo_of_people_shopping_and_walking_with_umbrellas_in_the_shopping_street_Steenweg_in_Utrecht_city_on_a_rainy_day_with_lighting_shop_shop_windows._Street_photography_in_high_resolution_photos_by_Fons_Heijnsbroek.tif'],
+storm:['https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg/1280px-Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg','Maxime Raynal','CC BY 2.0','Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg'],
+fog:['https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Shiokari_Station_in_Morning_Mist.png/1280px-Shiokari_Station_in_Morning_Mist.png','Masora Minakami','CC BY 4.0','Shiokari_Station_in_Morning_Mist.png']};
+const kind=(c,day)=>c>=95?'storm':(c>=71&&c<=77)||c==85||c==86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':(c==45||c==48)?'fog':c==3?'cloud':(day?'sun':'night');
+function setBg(c,day){const b=BG[kind(c,day)],h=document.getElementById('fchero');h.style.backgroundImage="url('"+b[0]+"')";document.getElementById('fccr').innerHTML='Φωτ.: <a href="'+C+encodeURIComponent(b[3])+'" rel="noopener" target="_blank">'+E(b[1])+'</a> / Wikimedia Commons ('+b[2]+')'}
 let J=null,LOC=null,SEL=0;
 const hourCell=(H,k,label)=>'<div class="fch"><b>'+R(H.temperature_2m[k])+'°</b>'+ic(H.weather_code[k],H.is_day[k])+'<span>'+pc(H.precipitation_probability[k])+'</span><em>'+label+'</em></div>';
 function detail(i){
@@ -126,6 +141,7 @@ function detail(i){
 }
 function render(){
  const c=J.current,Dd=J.daily,H=J.hourly;
+ setBg(c.weather_code,c.is_day);
  document.getElementById('fcnow').innerHTML=ic(c.weather_code,c.is_day)+'<b>'+R(c.temperature_2m)+'°C</b><div><strong style="color:#fff">'+E(LOC.ci||'Η περιοχή σας')+'</strong><br>'+E(lab(c.weather_code,c.is_day))+' · Αίσθηση '+R(c.apparent_temperature)+'°<br>Υψηλή '+R(Dd.temperature_2m_max[0])+'° · Χαμηλή '+R(Dd.temperature_2m_min[0])+'°</div><button type="button" class="fcloc" id="fcloc">📍 Η ακριβής τοποθεσία μου</button>';
  document.getElementById('fcloc').onclick=precise;
  const now=c.time.slice(0,13);let s=H.time.findIndex(t=>t.slice(0,13)>=now);if(s<0)s=0;
