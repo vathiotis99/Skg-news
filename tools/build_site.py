@@ -22,6 +22,7 @@ a{color:inherit;text-decoration:none}
 nav{display:flex;gap:22px;overflow-x:auto;padding-block:10px;border-top:1px solid var(--line);font-weight:700;font-size:15px}
 nav a{flex:none;padding-block:8px}
 .wx{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}.wx svg{width:22px;height:22px;flex:none}.wx small{font-weight:500;color:var(--soft);font-size:14px}nav a:hover,nav a:focus-visible{color:var(--red)}
+nav a[aria-current=page]{color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
 .kick{color:var(--red);font-weight:700;font-size:14px;margin-bottom:10px;display:block}
 .meta{font-size:14px;color:var(--soft);margin-top:14px}
 .tick{display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;overflow:hidden;font-size:15px;margin-top:16px}
@@ -66,7 +67,7 @@ def head(title,desc,root,img=None,url=None,typ="website"):
 <meta name="description" content="{E(desc)}">
 {og}
 {FONTS}
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="stylesheet" href="/style.css?v=6">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TWN19HT6M9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-TWN19HT6M9");</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4588144281896748" crossorigin="anonymous"></script>
 </head>
@@ -87,6 +88,12 @@ def footer(root):
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
 <div class="fl"><a href="/politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
 </div></footer>
+<script>
+{{try{{const n=document.querySelector('nav[aria-label="Κατηγορίες"]');if(n){{let p=location.pathname.replace(/\\.html$/,'').replace(/\\/$/,'');
+if(p.startsWith('/arthra/')){{const k=document.querySelector('.art .kick');const m={{'Πολιτική':'/politiki','Θεσσαλονίκη':'/thessaloniki','Αθήνα':'/athina','Επαρχία':'/eparxia','Ομογένεια':'/omogeneia','Κοινωνία':'/koinonia','Καιρός':'/kairos'}};p=k&&m[k.textContent.trim()]||p}}
+const a=[...n.querySelectorAll('a:not(.wx)')].find(x=>x.getAttribute('href')===p);
+if(a){{a.setAttribute('aria-current','page');n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-16)}}}}}}catch(e){{}}}}
+</script>
 <script>
 {{const W=document.getElementById('wx');if(W){{
 const D={{0:['Αίθριος','s'],1:['Κυρίως αίθριος','s'],2:['Λίγα σύννεφα','p'],3:['Συννεφιά','c'],45:['Ομίχλη','c'],48:['Ομίχλη','c'],51:['Ψιχάλα','r'],53:['Ψιχάλα','r'],55:['Ψιχάλα','r'],61:['Βροχή','r'],63:['Βροχή','r'],65:['Δυνατή βροχή','r'],66:['Παγωμένη βροχή','r'],67:['Παγωμένη βροχή','r'],71:['Χιόνι','n'],73:['Χιόνι','n'],75:['Πυκνό χιόνι','n'],77:['Χιόνι','n'],80:['Μπόρες','r'],81:['Μπόρες','r'],82:['Ισχυρές μπόρες','r'],85:['Χιονόπτωση','n'],86:['Χιονόπτωση','n'],95:['Καταιγίδα','t'],96:['Καταιγίδα','t'],99:['Καταιγίδα','t']}};

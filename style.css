@@ -15,6 +15,7 @@ a{color:inherit;text-decoration:none}
 nav{display:flex;gap:22px;overflow-x:auto;padding-block:10px;border-top:1px solid var(--line);font-weight:700;font-size:15px}
 nav a{flex:none;padding-block:8px}
 .wx{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}.wx svg{width:22px;height:22px;flex:none}.wx small{font-weight:500;color:var(--soft);font-size:14px}nav a:hover,nav a:focus-visible{color:var(--red)}
+nav a[aria-current=page]{color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
 .kick{color:var(--red);font-weight:700;font-size:14px;margin-bottom:10px;display:block}
 .meta{font-size:14px;color:var(--soft);margin-top:14px}
 .tick{display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;overflow:hidden;font-size:15px;margin-top:16px}
