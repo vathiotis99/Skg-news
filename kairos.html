@@ -22,22 +22,37 @@
 .fc{display:grid;gap:14px;margin:8px 0 28px;scroll-margin-top:16px}
 .fcb{background:#111;color:#fff;border-radius:20px;padding:18px 18px 14px}
 .fcb h2{font:700 17px/1.2 Inter,sans-serif;margin:0 0 12px;display:flex;align-items:center;gap:8px;color:#fff}
-.fcb h2 small{font-weight:500;color:#aaa;font-size:14px}
 .fcrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}
 .fch{flex:0 0 64px;display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px}
 .fch b{font-size:17px}.fch span{color:#8ab4ff;font-size:13px;min-height:16px}.fch em{font-style:normal;color:#ccc;font-size:13px;white-space:nowrap}
-.fcd{flex:0 0 82px;display:grid;justify-items:center;gap:6px;text-align:center;border:1.5px solid #333;border-radius:40px;padding:16px 4px 14px;font-size:14px}
-.fcd .mx{font-size:18px;font-weight:800;color:#fff}.fcd .mn{color:#bbb;font-weight:600}.fcd span{color:#8ab4ff;font-size:13px;min-height:16px}.fcd em{font-style:normal;color:#ddd;line-height:1.3;font-size:13px}
-.fcd.today{border-color:#d7261e}
+.fcd{flex:0 0 82px;display:grid;justify-items:center;gap:6px;text-align:center;border:1.5px solid #333;border-radius:40px;padding:16px 4px 14px;font:14px Inter,sans-serif;background:none;color:#fff;cursor:pointer;min-height:44px}
+.fcd:hover{border-color:#666}
+.fcd .mx{font-size:18px;font-weight:800;color:#fff}.fcd .mn{color:#bbb;font-weight:600}.fcd .pp{color:#8ab4ff;font-size:13px;min-height:16px}.fcd em{font-style:normal;color:#ddd;line-height:1.3;font-size:13px}
+.fcd[aria-pressed=true]{border:2.5px solid #fff;background:#1c1c1c}
+.fcd:focus-visible{outline:3px solid #d7261e;outline-offset:2px}
 .fc svg{width:34px!important;height:34px!important}
-.fcnow{display:flex;align-items:center;gap:14px;margin-bottom:6px}.fcnow b{font:800 44px/1 Inter,sans-serif}.fcnow div{color:#ccc;font-size:15px;line-height:1.4}.fcnow svg{width:48px!important;height:48px!important}
-.fcnote{font-size:12px;color:#888;margin:0}
+.fcnow{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}.fcnow b{font:800 44px/1 Inter,sans-serif}.fcnow div{color:#ccc;font-size:15px;line-height:1.45}.fcnow svg{width:48px!important;height:48px!important}
+.fcloc{margin-left:auto;font:600 13px Inter,sans-serif;background:#222;color:#fff;border:1px solid #444;border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
+.fcloc:hover{background:#2c2c2c}
+.fcdet{margin-top:16px;border-top:1px solid #2a2a2a;padding-top:14px}
+.fcdet h3{font:800 22px/1.2 Inter,sans-serif;margin:0 0 6px;color:#fff}
+.fcdet .sub{color:#bbb;font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fcdet .sub svg{width:40px!important;height:40px!important}
+.fcdet .big{font:800 32px/1 Inter,sans-serif;color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.tile{background:#1d1d1d;border-radius:18px;padding:14px;min-height:118px;display:grid;align-content:start;gap:4px}
+.tile.acc{background:#e8d5bd;color:#2a2118}
+.tile h4{margin:0;font:600 13px Inter,sans-serif;opacity:.85;display:flex;gap:6px;align-items:center}
+.tile b{font:800 30px/1.05 Inter,sans-serif}.tile b small{font-size:15px;font-weight:700}
+.tile p{margin:0;font-size:13px;opacity:.8;line-height:1.35}
+.fcnote{font-size:12px;color:#888;margin:10px 0 0}
 </style>
 <section class="fc" id="prognosi" aria-label="Πρόγνωση καιρού">
 <div class="fcb"><div class="fcnow" id="fcnow"><b>…</b><div>Φόρτωση πρόγνωσης…</div></div>
 <h2>🕒 Ωριαία πρόγνωση</h2><div class="fcrow" id="fch"></div></div>
-<div class="fcb"><h2>📅 Πρόγνωση καιρού 10 ημερών</h2><div class="fcrow" id="fcd"></div>
-<p class="fcnote">Δεδομένα: Open-Meteo. Η περιοχή εντοπίζεται κατά προσέγγιση.</p></div>
+<div class="fcb"><h2>📅 Πρόγνωση καιρού 10 ημερών</h2><div class="fcrow" id="fcd" role="group" aria-label="Επιλέξτε ημέρα"></div>
+<div class="fcdet" id="fcdet" aria-live="polite"></div>
+<p class="fcnote">Πατήστε μια ημέρα για λεπτομέρειες. Δεδομένα: Open-Meteo.</p></div>
 </section>
 
 <div class="cols"><div><article class="story text"><a href="/arthra/psygeio-tis-elladas-meion-16" class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e9/Kato_Nevrokopi_apo_vora.jpg" alt="" loading="lazy"></a><div><span class="kick">14 Δεκεμβρίου 2026</span><h2><a href="/arthra/psygeio-tis-elladas-meion-16">Το «ψυγείο» της Ελλάδας: Το οροπέδιο όπου ο υδράργυρος έπεσε στους -16 βαθμούς</a></h2><p>Ενώ στις πόλεις κάναμε λόγο για κρύο, σε μια γωνιά της Βόρειας Ελλάδας το θερμόμετρο κατέγραψε τη χαμηλότερη θερμοκρασία της χώρας. Δεν είναι η πρώτη φορά.</p><a class="rm" href="/arthra/psygeio-tis-elladas-meion-16">Διαβάστε περισσότερα →</a></div></article><article class="story text"><a href="/arthra/kairos-kataigides-triti-boriades" class="th"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Heavy_rain_clouds_hid_the_sunset_by_the_Aegean_Sea.jpg/1280px-Heavy_rain_clouds_hid_the_sunset_by_the_Aegean_Sea.jpg" alt="" loading="lazy"></a><div><span class="kick">14 Δεκεμβρίου 2026</span><h2><a href="/arthra/kairos-kataigides-triti-boriades">Καταιγίδες και μποφόρ: Πώς θα κυλήσει ο καιρός ως την Πέμπτη</a></h2><p>Νέο σύστημα κακοκαιρίας μπαίνει από τα δυτικά τη Δευτέρα. Την Τρίτη έρχονται ισχυροί βοριάδες και κρύο κάτω από τα κανονικά.</p><a class="rm" href="/arthra/kairos-kataigides-triti-boriades">Διαβάστε περισσότερα →</a></div></article><div class="adw"><small>Διαφήμιση</small><a class="ad" href="/diafimisi#forma"><div><strong>Διαφημιστείτε στο SKG News</strong><span>Banner και θέσεις ανάμεσα στα άρθρα για τοπικές επιχειρήσεις.</span></div><em>Δείτε τις θέσεις</em></a></div><article class="story text"><a href="/arthra/kakokairia-deftera-nevrokopi" class="th"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Greece_winter_mountains_%28Unsplash%29.jpg/1280px-Greece_winter_mountains_%28Unsplash%29.jpg" alt="" loading="lazy"></a><div><span class="kick">13 Δεκεμβρίου 2026</span><h2><a href="/arthra/kakokairia-deftera-nevrokopi">Νέα κακοκαιρία από Δευτέρα – Στους -16 βαθμούς «ξύπνησε» το Νευροκόπι</a></h2><p>Μετά τον τσουχτερό παγετό της Κυριακής, ένα νέο σύστημα από την Ιταλία φέρνει βροχές, καταιγίδες και χιόνια στα ορεινά τις επόμενες ημέρες.</p><a class="rm" href="/arthra/kakokairia-deftera-nevrokopi">Διαβάστε περισσότερα →</a></div></article></div><aside><div class="sticky"><div class="adw"><small>Διαφήμιση</small><a class="ad box" href="/diafimisi#forma"><div><strong>Η επιχείρησή σου εδώ</strong><span>Προβολή σε όσους διαβάζουν τα νέα της Θεσσαλονίκης.</span></div><em>Μάθε πώς</em></a></div><h2 class="sec">Δημοφιλή</h2><ol class="most"><li><a href="/arthra/psygeio-tis-elladas-meion-16">Το «ψυγείο» της Ελλάδας: Το οροπέδιο όπου ο υδράργυρος έπεσε στους -16 βαθμούς</a></li><li><a href="/arthra/kairos-kataigides-triti-boriades">Καταιγίδες και μποφόρ: Πώς θα κυλήσει ο καιρός ως την Πέμπτη</a></li><li><a href="/arthra/ermou-proti-kyriaki-anoixta-katastimata">Γέμισε η Ερμού την πρώτη Κυριακή με ανοιχτά μαγαζιά – Πότε ανοίγουν ξανά</a></li><li><a href="/arthra/paiania-lavriou-oddigos-xoris-diploma">Παιανία: Χωρίς δίπλωμα ο 25χρονος που παρέσυρε και σκότωσε πατέρα τριών παιδιών</a></li></ol></div></aside></div></main>
@@ -74,21 +89,58 @@ window.SKGLOC.then(o=>get(o.la,o.lo,o.ci)).catch(()=>get(FB.la,FB.lo,FB.ci).catc
 const W=window.SKGWX,box=document.getElementById('prognosi');if(!W||!box)return;
 const ic=(code,day)=>{const d=W.D[code]||['','c'];return W.I[(!day&&(d[1]=='s'||d[1]=='p'))?'m':d[1]]};
 const lab=(code,day)=>(!day&&code<=1)?'Καθαρός ουρανός':((W.D[code]||[''])[0]);
-const DN=['Κυρ','Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ'];
+const DN=['Κυρ','Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ'],DL=['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'],ML=['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'];
 const hr=h=>(h%12||12)+(h<12?' π.μ.':' μ.μ.');
+const tm=s=>{const h=+s.slice(11,13),m=s.slice(14,16);return (h%12||12)+':'+m+(h<12?' π.μ.':' μ.μ.')};
 const pc=v=>(v==null?'':Math.round(v)+'%');
+const dir=d=>['Β','ΒΑ','Α','ΝΑ','Ν','ΝΔ','Δ','ΒΔ'][Math.round((((d||0)%360)+360)%360/45)%8];
+const uvl=u=>u<3?'Χαμηλός':u<6?'Μέτριος':u<8?'Υψηλός':u<11?'Πολύ υψηλός':'Ακραίος';
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-window.SKGLOC.then(o=>fetch('https://api.open-meteo.com/v1/forecast?latitude='+o.la+'&longitude='+o.lo+'&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=10&timezone=auto').then(r=>r.json()).then(j=>{
- const c=j.current;
- document.getElementById('fcnow').innerHTML=ic(c.weather_code,c.is_day)+'<b>'+Math.round(c.temperature_2m)+'°C</b><div><strong style="color:#fff">'+E(o.ci||'Η περιοχή σας')+'</strong><br>'+E(lab(c.weather_code,c.is_day))+' · Μέγ. '+Math.round(j.daily.temperature_2m_max[0])+'° / Ελάχ. '+Math.round(j.daily.temperature_2m_min[0])+'°</div>';
- const H=j.hourly,now=c.time.slice(0,13);let s=H.time.findIndex(t=>t.slice(0,13)>=now);if(s<0)s=0;
- let h='';for(let k=s;k<Math.min(s+24,H.time.length);k++){const t=+H.time[k].slice(11,13);
-  h+='<div class="fch"><b>'+Math.round(H.temperature_2m[k])+'°</b>'+ic(H.weather_code[k],H.is_day[k])+'<span>'+pc(H.precipitation_probability[k])+'</span><em>'+(k==s?'Τώρα':hr(t))+'</em></div>'}
+const R=Math.round;
+let J=null,LOC=null,SEL=0;
+const hourCell=(H,k,label)=>'<div class="fch"><b>'+R(H.temperature_2m[k])+'°</b>'+ic(H.weather_code[k],H.is_day[k])+'<span>'+pc(H.precipitation_probability[k])+'</span><em>'+label+'</em></div>';
+function detail(i){
+ SEL=i;const Dd=J.daily,H=J.hourly,t=Dd.time[i],dt=new Date(t+'T12:00');
+ document.querySelectorAll('#fcd .fcd').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+ const idx=[];H.time.forEach((x,k)=>{if(x.slice(0,10)===t)idx.push(k)});
+ const now=J.current.time.slice(0,13),show=i===0?idx.filter(k=>H.time[k].slice(0,13)>=now):idx;
+ const hum=idx.length?R(idx.reduce((a,k)=>a+H.relative_humidity_2m[k],0)/idx.length):null;
+ const rain=Dd.precipitation_sum[i]||0,uv=Dd.uv_index_max[i]||0;
+ document.getElementById('fcdet').innerHTML=
+ '<h3>'+(i===0?'Σήμερα, ':'')+DL[dt.getDay()]+' '+dt.getDate()+' '+ML[dt.getMonth()]+'</h3>'+
+ '<p class="sub">'+ic(Dd.weather_code[i],1)+'<span class="big">'+R(Dd.temperature_2m_max[i])+'° <span style="color:#999;font-size:24px">'+R(Dd.temperature_2m_min[i])+'°</span></span><span>'+E(lab(Dd.weather_code[i],1))+'</span></p>'+
+ '<div class="fcrow">'+show.map(k=>hourCell(H,k,(i===0&&k===show[0])?'Τώρα':hr(+H.time[k].slice(11,13)))).join('')+'</div>'+
+ '<div class="tiles">'+
+ '<div class="tile"><h4>🌧️ Υετός</h4><b>'+(rain<1.3?'&lt;1,3':String(Math.round(rain*10)/10).replace('.',','))+' <small>χλστ.</small></b><p>Συνολική βροχόπτωση για την ημέρα · πιθανότητα '+pc(Dd.precipitation_probability_max[i])+'</p></div>'+
+ '<div class="tile acc"><h4>💨 Άνεμος</h4><b>'+R(Dd.wind_speed_10m_max[i])+' <small>χλμ./ώρα</small></b><p>Από '+dir(Dd.wind_direction_10m_dominant[i])+' · μέγιστη ένταση</p></div>'+
+ '<div class="tile"><h4>🌅 Ανατολή και δύση</h4><p style="font-size:16px;opacity:1;margin-top:6px;line-height:1.7">☀️ '+tm(Dd.sunrise[i])+'<br>🌇 '+tm(Dd.sunset[i])+'</p></div>'+
+ '<div class="tile"><h4>🔆 Δείκτης UV</h4><b>'+R(uv)+'</b><p>'+uvl(uv)+'</p></div>'+
+ '<div class="tile acc"><h4>💧 Υγρασία</h4><b>'+(hum==null?'–':hum+'%')+'</b><p>Μέσος όρος ημέρας</p></div>'+
+ '</div>';
+}
+function render(){
+ const c=J.current,Dd=J.daily,H=J.hourly;
+ document.getElementById('fcnow').innerHTML=ic(c.weather_code,c.is_day)+'<b>'+R(c.temperature_2m)+'°C</b><div><strong style="color:#fff">'+E(LOC.ci||'Η περιοχή σας')+'</strong><br>'+E(lab(c.weather_code,c.is_day))+' · Αίσθηση '+R(c.apparent_temperature)+'°<br>Υψηλή '+R(Dd.temperature_2m_max[0])+'° · Χαμηλή '+R(Dd.temperature_2m_min[0])+'°</div><button type="button" class="fcloc" id="fcloc">📍 Η ακριβής τοποθεσία μου</button>';
+ document.getElementById('fcloc').onclick=precise;
+ const now=c.time.slice(0,13);let s=H.time.findIndex(t=>t.slice(0,13)>=now);if(s<0)s=0;
+ let h='';for(let k=s;k<Math.min(s+24,H.time.length);k++)h+=hourCell(H,k,k==s?'Τώρα':hr(+H.time[k].slice(11,13)));
  document.getElementById('fch').innerHTML=h;
- const Dd=j.daily;let d='';Dd.time.forEach((t,k)=>{const dt=new Date(t+'T12:00');
-  d+='<div class="fcd'+(k?'':' today')+'"><span class="mx">'+Math.round(Dd.temperature_2m_max[k])+'°</span><span class="mn" style="color:#bbb">'+Math.round(Dd.temperature_2m_min[k])+'°</span>'+ic(Dd.weather_code[k],1)+'<span>'+pc(Dd.precipitation_probability_max[k])+'</span><em>'+(k?DN[dt.getDay()]:'Σήμερα')+'<br>'+dt.getDate()+'/'+(dt.getMonth()+1)+'</em></div>'});
- document.getElementById('fcd').innerHTML=d;
- if(location.hash=='#prognosi')box.scrollIntoView();
-})).catch(()=>{document.getElementById('fcnow').innerHTML='<div>Η πρόγνωση δεν είναι διαθέσιμη αυτή τη στιγμή.</div>'});
+ document.getElementById('fcd').innerHTML=Dd.time.map((t,k)=>{const dt=new Date(t+'T12:00');
+  return '<button type="button" class="fcd" aria-pressed="false" data-i="'+k+'"><span class="mx">'+R(Dd.temperature_2m_max[k])+'°</span><span class="mn">'+R(Dd.temperature_2m_min[k])+'°</span>'+ic(Dd.weather_code[k],1)+'<span class="pp">'+pc(Dd.precipitation_probability_max[k])+'</span><em>'+(k?DN[dt.getDay()]:'Σήμερα')+'<br>'+dt.getDate()+'/'+(dt.getMonth()+1)+'</em></button>'}).join('');
+ document.querySelectorAll('#fcd .fcd').forEach(b=>b.onclick=()=>detail(+b.dataset.i));
+ detail(Math.min(SEL,Dd.time.length-1));
+}
+function load(o){LOC=o;return fetch('https://api.open-meteo.com/v1/forecast?latitude='+o.la+'&longitude='+o.lo+'&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&forecast_days=10&timezone=auto').then(r=>r.json()).then(j=>{J=j;render()})}
+function precise(){
+ const b=document.getElementById('fcloc');if(!navigator.geolocation){b.textContent='Δεν υποστηρίζεται';return}
+ b.textContent='Εντοπισμός…';
+ navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude;
+  fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=el').then(r=>r.json()).catch(()=>({})).then(g=>{
+   const o={la,lo,ci:(g.locality||g.city||'').replace(/^Δήμος\s+/,'').split(' - ')[0]};
+   try{sessionStorage.setItem('skg-loc2',JSON.stringify(o))}catch(e){}
+   window.SKGLOC=Promise.resolve(o);load(o);
+   const w=document.getElementById('wx');if(w&&w.children[2])fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m&timezone=auto').then(r=>r.json()).then(j=>{w.children[1].textContent=R(j.current.temperature_2m)+'°C';w.children[2].textContent=w.children[2].textContent.replace(/^[^·]*·/,(o.ci||'')+' ·')}).catch(()=>{});
+  })},()=>{b.textContent='Δεν δόθηκε άδεια τοποθεσίας'},{timeout:10000,maximumAge:600000})}
+window.SKGLOC.then(load).then(()=>{if(location.hash=='#prognosi')box.scrollIntoView()}).catch(()=>{document.getElementById('fcnow').innerHTML='<div>Η πρόγνωση δεν είναι διαθέσιμη αυτή τη στιγμή.</div>'});
 })();
 </script>
