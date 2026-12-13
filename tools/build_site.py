@@ -119,6 +119,9 @@ for i,a in enumerate(A):
     open(f"{OUT}/arthra/{a['slug']}.html","w").write(page)
 
 # ---- index
+import sys as _sys; _sys.path.insert(0,f'{OUT}/tools')
+from poll_page import poll_body
+POLL=poll_body(OUT,embed=True)
 import datetime
 _today=datetime.date.today().isoformat()
 try: _cal=[c for c in json.load(open(f"{OUT}/data/calendar.json")) if c["date"]>=_today]
@@ -198,9 +201,10 @@ idx=head("SKG News – "+L["title"],L["lead"],"",img=L["img"]["u"],url="https://
 <button class="arr l" id="sprev" aria-label="Προηγούμενο θέμα">‹</button><button class="arr r" id="snext" aria-label="Επόμενο θέμα">›</button>
 <div class="dots" id="dots">{"".join(f'<button aria-label="Θέμα {k+1}" data-i="{k}"></button>' for k in range(min(5,len(A))))}</div>
 </section>
+{POLL}
 <div class="cols">
 <div><h2 class="sec">Τελευταία νέα <a href="#video">Βίντεο</a></h2><div id="feed">{feedhtml}</div></div>
-<aside><div class="sticky">{CAL}<a class="pollcta" href="psifoforia.html"><b>Ψηφοφορία αναγνωστών</b><span>Ποιο κόμμα θα ψηφίζατε αν γίνονταν σήμερα εκλογές; Ψηφίστε και δείτε τα αποτελέσματα.</span><em>Ψηφίστε →</em></a>{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="arthra/{a["slug"]}.html">{E(a["title"])}</a></li>' for a in A[:4])}</ol>{ad("","box")}</div></aside>
+<aside><div class="sticky">{CAL}{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="arthra/{a["slug"]}.html">{E(a["title"])}</a></li>' for a in A[:4])}</ol>{ad("","box")}</div></aside>
 </div>
 <section class="vids" id="video">
 <h2 class="sec">Βίντεο <span class="nav2"><button id="prev" aria-label="Προηγούμενο">‹</button><button id="next" aria-label="Επόμενο">›</button></span></h2>
