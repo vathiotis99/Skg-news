@@ -4,3 +4,4 @@ Disallow: /kodikas
 Disallow: /tools/
 
 Sitemap: https://skgnews24.gr/sitemap.xml
+Sitemap: https://skgnews24.gr/news-sitemap.xml

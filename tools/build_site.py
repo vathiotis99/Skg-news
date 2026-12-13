@@ -56,7 +56,7 @@ footer p{margin:6px 0 0;opacity:.75;max-width:52ch}
 footer .fl{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-weight:700}
 """
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
-def head(title,desc,root,img=None,url=None,typ="website"):
+def head(title,desc,root,img=None,url=None,typ="website",extra=""):
     og=f'<meta property="og:site_name" content="SKG News"><meta property="og:type" content="{typ}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="el_GR"><meta name="twitter:card" content="summary_large_image">'+(f'<meta property="og:image" content="{E(img)}"><meta name="twitter:image" content="{E(img)}">' if img else '')+(f'<meta property="og:url" content="{E(url)}"><link rel="canonical" href="{E(url)}">' if url else '')
     return f'''<!DOCTYPE html>
 <html lang="el">
@@ -68,6 +68,8 @@ def head(title,desc,root,img=None,url=None,typ="website"):
 {og}
 {FONTS}
 <link rel="stylesheet" href="/style.css?v=6">
+<meta name="robots" content="max-image-preview:large">
+<link rel="icon" href="/icon.png">{extra}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TWN19HT6M9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-TWN19HT6M9");</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4588144281896748" crossorigin="anonymous"></script>
 </head>
@@ -86,7 +88,7 @@ def ad(root,kind="wide"):
 def footer(root):
     return f'''<footer><div class="wrap">
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
-<div class="fl"><a href="/politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
+<div class="fl"><a href="/politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="/sxetika">Ποιοι είμαστε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
 </div></footer>
 <script>
 {{try{{const n=document.querySelector('nav[aria-label="Κατηγορίες"]');if(n){{let p=location.pathname.replace(/\\.html$/,'').replace(/\\/$/,'');
@@ -133,15 +135,18 @@ ART_CSS='''<style>
 .more a{font:700 18px/1.3 Literata,serif;border-bottom:1px solid var(--line);padding-bottom:12px}
 </style>'''
 for i,a in enumerate(A):
-    others=[b for b in A if b is not a][:3]
+    others=([b for b in A if b is not a and b["cat"]==a["cat"]]+[b for b in A if b is not a and b["cat"]!=a["cat"]])[:4]
+    _pub=a.get("pub") or a["date_iso"]+"T00:30:00+02:00"
+    _ld={"@context":"https://schema.org","@type":"NewsArticle","headline":a["title"][:110],"description":a["lead"],"image":[a["img"]["u"]],"datePublished":_pub,"dateModified":_pub,"articleSection":a["cat"],"inLanguage":"el","mainEntityOfPage":f"https://skgnews24.gr/arthra/{a['slug']}","author":{"@type":"Organization","name":"Σύνταξη SKG News","url":"https://skgnews24.gr/sxetika"},"publisher":{"@type":"NewsMediaOrganization","name":"SKG News","url":"https://skgnews24.gr/","logo":{"@type":"ImageObject","url":"https://skgnews24.gr/logo.png","width":600,"height":60}}}
+    _extra=f'<meta property="article:published_time" content="{_pub}"><meta property="article:section" content="{E(a["cat"])}"><script type="application/ld+json">{json.dumps(_ld,ensure_ascii=False).replace("</","<\\/")}</script>'
     body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 else "") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
-    page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article")+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
+    page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra)+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
 <article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>
 <figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: <a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})</figcaption></figure>
 <div class="body" style="margin-top:24px">{body}</div>
-<h2 class="sec" style="margin-top:32px">Διαβάστε ακόμα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}">{E(b["title"])}</a>' for b in others)}</div>
+<h2 class="sec" style="margin-top:32px">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}">{E(b["title"])}</a>' for b in others)}</div>
 </article>
 <aside><div class="sticky">{ad("../","box")}</div></aside>
 </div></main>
@@ -240,10 +245,22 @@ open(f"{OUT}/aporrito.html","w").write(pp)
 print("built",len(A),"articles")
 
 # ---- sitemap & robots (για Google)
-_urls=["https://skgnews24.gr/"]+[f"https://skgnews24.gr/{c}" for c in CATID.values()]+["https://skgnews24.gr/psifoforia","https://skgnews24.gr/diafimisi"]
+_urls=["https://skgnews24.gr/"]+[f"https://skgnews24.gr/{c}" for c in CATID.values()]+["https://skgnews24.gr/psifoforia","https://skgnews24.gr/diafimisi","https://skgnews24.gr/sxetika"]
 _sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 _sm+="".join(f"<url><loc>{u}</loc><changefreq>hourly</changefreq></url>\n" for u in _urls)
 _sm+="".join(f"<url><loc>https://skgnews24.gr/arthra/{a['slug']}</loc><lastmod>{a['date_iso']}</lastmod></url>\n" for a in A)
 _sm+="</urlset>\n"
 open(f"{OUT}/sitemap.xml","w").write(_sm)
-open(f"{OUT}/robots.txt","w").write("User-agent: *\nAllow: /\nDisallow: /kodikas\nDisallow: /tools/\n\nSitemap: https://skgnews24.gr/sitemap.xml\n")
+import datetime as _dt
+_cut=(_dt.date.today()-_dt.timedelta(days=2)).isoformat()
+_ns='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'
+_ns+="".join(f'<url><loc>https://skgnews24.gr/arthra/{a["slug"]}</loc><news:news><news:publication><news:name>SKG News</news:name><news:language>el</news:language></news:publication><news:publication_date>{a.get("pub") or a["date_iso"]+"T00:30:00+02:00"}</news:publication_date><news:title>{E(a["title"])}</news:title></news:news></url>\n' for a in A if a["date_iso"]>=_cut)
+_ns+="</urlset>\n"
+open(f"{OUT}/news-sitemap.xml","w").write(_ns)
+_ab=head("Ποιοι είμαστε | SKG News","Το SKG News είναι ειδησεογραφικό site από τη Θεσσαλονίκη για όλη την Ελλάδα.","",url="https://skgnews24.gr/sxetika")+header("")+'''<main class="wrap" style="max-width:760px;padding-block:32px"><h1 style="font-size:clamp(32px,5vw,48px)">Ποιοι είμαστε</h1>
+<p style="font-size:18px">Το <b>SKG News</b> είναι ειδησεογραφικό site με έδρα τη Θεσσαλονίκη. Καλύπτουμε την επικαιρότητα της Θεσσαλονίκης, της Αθήνας, της επαρχίας, της ομογένειας και τα διεθνή θέματα, καθώς και τον καιρό.</p>
+<h2>Η σύνταξη</h2><p>Τα άρθρα γράφονται από τη σύνταξη του SKG News. Διασταυρώνουμε τις πληροφορίες με επίσημες ανακοινώσεις και αξιόπιστα μέσα ενημέρωσης και τις αποδίδουμε με δικά μας λόγια. Οι φωτογραφίες προέρχονται από ελεύθερες πηγές (Wikimedia Commons) και αναφέρεται πάντα ο δημιουργός τους.</p>
+<h2>Διορθώσεις</h2><p>Αν εντοπίσετε λάθος σε κάποιο άρθρο, γράψτε μας και θα το διορθώσουμε το συντομότερο.</p>
+<h2>Επικοινωνία</h2><p>Email: <a href="mailto:vathiotistheo@gmail.com" style="color:var(--red);font-weight:700">vathiotistheo@gmail.com</a><br>Για διαφήμιση: <a href="/diafimisi" style="color:var(--red);font-weight:700">σελίδα διαφήμισης</a></p></main>'''+footer("")
+open(f"{OUT}/sxetika.html","w").write(_ab)
+open(f"{OUT}/robots.txt","w").write("User-agent: *\nAllow: /\nDisallow: /kodikas\nDisallow: /tools/\n\nSitemap: https://skgnews24.gr/sitemap.xml\nSitemap: https://skgnews24.gr/news-sitemap.xml\n")
