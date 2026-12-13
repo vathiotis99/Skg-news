@@ -19,7 +19,8 @@ a{color:inherit;text-decoration:none}
 .logo b{color:var(--red)}
 .date{color:var(--soft);font-size:14px}
 nav{display:flex;gap:22px;overflow-x:auto;padding-block:10px;border-top:1px solid var(--line);font-weight:700;font-size:15px}
-nav a{flex:none;padding-block:8px}nav a:hover,nav a:focus-visible{color:var(--red)}
+nav a{flex:none;padding-block:8px}
+.wx{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}.wx svg{width:22px;height:22px;flex:none}.wx small{font-weight:500;color:var(--soft);font-size:14px}nav a:hover,nav a:focus-visible{color:var(--red)}
 .kick{color:var(--red);font-weight:700;font-size:14px;margin-bottom:10px;display:block}
 .meta{font-size:14px;color:var(--soft);margin-top:14px}
 .tick{display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;overflow:hidden;font-size:15px;margin-top:16px}
@@ -73,7 +74,7 @@ def head(title,desc,root,img=None,url=None,typ="website"):
 def header(root):
     return f'''<header class="top"><div class="wrap">
 <div class="bar"><a class="logo" href="/">SKG <b>News</b></a><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="/#politiki">Πολιτική</a><a href="/#thessaloniki">Θεσσαλονίκη</a><a href="/#athina">Αθήνα</a><a href="/#eparxia">Επαρχία</a><a href="/#koinonia">Κοινωνία</a><a href="/#kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a></nav>
+<nav aria-label="Κατηγορίες"><a href="/#politiki">Πολιτική</a><a href="/#thessaloniki">Θεσσαλονίκη</a><a href="/#athina">Αθήνα</a><a href="/#eparxia">Επαρχία</a><a href="/#koinonia">Κοινωνία</a><a href="/#kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><span class="wx" id="wx" aria-live="polite"></span></nav>
 </div></header>
 '''
 def ad(root,kind="wide"):
@@ -85,6 +86,25 @@ def footer(root):
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
 <div class="fl"><a href="/#politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
 </div></footer>
+<script>
+{{const W=document.getElementById('wx');if(W){{
+const D={{0:['Αίθριος','s'],1:['Κυρίως αίθριος','s'],2:['Λίγα σύννεφα','p'],3:['Συννεφιά','c'],45:['Ομίχλη','c'],48:['Ομίχλη','c'],51:['Ψιχάλα','r'],53:['Ψιχάλα','r'],55:['Ψιχάλα','r'],61:['Βροχή','r'],63:['Βροχή','r'],65:['Δυνατή βροχή','r'],66:['Παγωμένη βροχή','r'],67:['Παγωμένη βροχή','r'],71:['Χιόνι','n'],73:['Χιόνι','n'],75:['Πυκνό χιόνι','n'],77:['Χιόνι','n'],80:['Μπόρες','r'],81:['Μπόρες','r'],82:['Ισχυρές μπόρες','r'],85:['Χιονόπτωση','n'],86:['Χιονόπτωση','n'],95:['Καταιγίδα','t'],96:['Καταιγίδα','t'],99:['Καταιγίδα','t']}};
+const I={{s:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#f5a623"/><g stroke="#f5a623" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>',
+p:'<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4" fill="#f5a623"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 19z" fill="#aab4c0"/></svg>',
+c:'<svg viewBox="0 0 24 24"><path d="M6 19h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 19z" fill="#8f9aa6"/></svg>',
+r:'<svg viewBox="0 0 24 24"><path d="M6 15h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 15z" fill="#8f9aa6"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="#2f7de1" stroke-width="2" stroke-linecap="round"/></svg>',
+n:'<svg viewBox="0 0 24 24"><path d="M6 15h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 15z" fill="#8f9aa6"/><g fill="#7fb2f0"><circle cx="8" cy="19" r="1.5"/><circle cx="12" cy="21" r="1.5"/><circle cx="16" cy="19" r="1.5"/></g></svg>',
+t:'<svg viewBox="0 0 24 24"><path d="M6 14h12a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 6 14z" fill="#6d7783"/><path d="M13 14l-3 5h3l-2 4 5-6h-3l2-3z" fill="#f5c400"/></svg>'}};
+const show=(city,t,code)=>{{const d=D[code]||['',"c"];W.innerHTML=I[d[1]]+'<span></span><small></small>';W.children[1].textContent=Math.round(t)+'°';W.children[2].textContent=(city?city+' · ':'')+d[0]}};
+const get=(lat,lon,city)=>fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&timezone=auto').then(r=>r.json()).then(j=>show(city,j.current.temperature_2m,j.current.weather_code));
+const fb=()=>get(40.64,22.94,'Θεσσαλονίκη').catch(()=>{{}});
+let c=null;try{{c=JSON.parse(sessionStorage.getItem('skg-loc')||'null')}}catch(e){{}}
+if(c){{get(c.la,c.lo,c.ci).catch(fb)}}else{{
+fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=el').then(r=>r.json()).then(g=>{{
+ const la=g.latitude,lo=g.longitude,ci=g.city||g.locality||'';if(typeof la!=='number'||g.countryCode&&g.countryCode!=='GR'&&!la)throw 0;
+ try{{sessionStorage.setItem('skg-loc',JSON.stringify({{la,lo,ci}}))}}catch(e){{}}return get(la,lo,ci)}}).catch(fb)}}
+}}}}
+</script>
 <script>{{try{{document.getElementById('today').textContent=new Date().toLocaleDateString('el-GR',{{weekday:'long',day:'numeric',month:'long',year:'numeric'}})}}catch(e){{}}}}</script>
 </body></html>
 '''
@@ -270,7 +290,7 @@ pp=head("Πολιτική απορρήτου | SKG News","Πολιτική απ�
 <p>Το SKG News σέβεται την ιδιωτικότητα των επισκεπτών του. Η σελίδα αυτή εξηγεί ποια στοιχεία μπορεί να συλλέγονται όταν επισκέπτεστε το skgnews24.gr.</p>
 <h2>Στοιχεία που συλλέγουμε</h2><p>Δεν ζητάμε εγγραφή και δεν συλλέγουμε προσωπικά στοιχεία μέσω του site. Ο πάροχος φιλοξενίας μπορεί να καταγράφει τεχνικά στοιχεία πρόσβασης (π.χ. διεύθυνση IP, τύπο συσκευής) για λόγους ασφάλειας και λειτουργίας.</p>
 <h2>Cookies και διαφημίσεις</h2><p>Στο μέλλον το site μπορεί να προβάλλει διαφημίσεις μέσω τρίτων, όπως το Google AdSense. Οι πάροχοι αυτοί, συμπεριλαμβανομένης της Google, μπορεί να χρησιμοποιούν cookies για να προβάλλουν διαφημίσεις με βάση προηγούμενες επισκέψεις σας σε αυτό ή άλλα sites. Μπορείτε να απενεργοποιήσετε τις εξατομικευμένες διαφημίσεις από τις Ρυθμίσεις διαφημίσεων της Google.</p>
-<h2>Φόρμα επικοινωνίας</h2><p>Όταν συμπληρώνετε τη φόρμα στη σελίδα «Διαφήμιση», τα στοιχεία που δίνετε (όνομα, επιχείρηση, τηλέφωνο, email, μήνυμα) αποστέλλονται μέσω της υπηρεσίας FormSubmit στη σύνταξη, μόνο για να απαντήσουμε στο αίτημά σας.</p><h2>Ψηφοφορία αναγνωστών</h2><p>Στην ψηφοφορία ζητάμε το email σας μόνο για να μετρήσει μία ψήφος ανά άτομο. Μαζί με την ψήφο αποθηκεύουμε μόνο έναν κρυπτογραφημένο κωδικό (hash) του email, όχι το ίδιο το email. Το email αποθηκεύεται χωριστά, χωρίς την ψήφο, μόνο αν επιλέξετε να λαμβάνετε τα νέα μας. Τα στοιχεία αποθηκεύονται σε υπηρεσίες της Google. Για διαγραφή ή ερωτήσεις επικοινωνήστε μαζί μας μέσω της φόρμας στη σελίδα «Διαφήμιση».</p><h2>Σύνδεσμοι προς άλλα sites</h2><p>Τα άρθρα μας περιέχουν συνδέσμους προς τις πηγές τους. Δεν ευθυνόμαστε για την πολιτική απορρήτου των sites αυτών.</p>
+<h2>Φόρμα επικοινωνίας</h2><p>Όταν συμπληρώνετε τη φόρμα στη σελίδα «Διαφήμιση», τα στοιχεία που δίνετε (όνομα, επιχείρηση, τηλέφωνο, email, μήνυμα) αποστέλλονται μέσω της υπηρεσίας FormSubmit στη σύνταξη, μόνο για να απαντήσουμε στο αίτημά σας.</p><h2>Ψηφοφορία αναγνωστών</h2><p>Στην ψηφοφορία ζητάμε το email σας μόνο για να μετρήσει μία ψήφος ανά άτομο. Μαζί με την ψήφο αποθηκεύουμε μόνο έναν κρυπτογραφημένο κωδικό (hash) του email, όχι το ίδιο το email. Το email αποθηκεύεται χωριστά, χωρίς την ψήφο, μόνο αν επιλέξετε να λαμβάνετε τα νέα μας. Τα στοιχεία αποθηκεύονται σε υπηρεσίες της Google. Για διαγραφή ή ερωτήσεις επικοινωνήστε μαζί μας μέσω της φόρμας στη σελίδα «Διαφήμιση».</p><h2>Καιρός</h2><p>Για να δείχνουμε τον καιρό της περιοχής σας, η σελίδα ζητά από την υπηρεσία BigDataCloud μια κατά προσέγγιση τοποθεσία (πόλη) με βάση τη διεύθυνση IP σας και από την υπηρεσία Open-Meteo την πρόγνωση για αυτή. Δεν αποθηκεύουμε την τοποθεσία σας.</p><h2>Σύνδεσμοι προς άλλα sites</h2><p>Τα άρθρα μας περιέχουν συνδέσμους προς τις πηγές τους. Δεν ευθυνόμαστε για την πολιτική απορρήτου των sites αυτών.</p>
 <h2>Αλλαγές</h2><p>Η πολιτική αυτή μπορεί να ενημερώνεται. Τελευταία ενημέρωση: Δεκέμβριος 2026.</p>
 </main>'''+footer("")
 open(f"{OUT}/aporrito.html","w").write(pp)
