@@ -260,7 +260,7 @@ open(f"{OUT}/news-sitemap.xml","w").write(_ns)
 _ab=head("Ποιοι είμαστε | SKG News","Το SKG News είναι ειδησεογραφικό site από τη Θεσσαλονίκη για όλη την Ελλάδα.","",url="https://skgnews24.gr/sxetika")+header("")+'''<main class="wrap" style="max-width:760px;padding-block:32px"><h1 style="font-size:clamp(32px,5vw,48px)">Ποιοι είμαστε</h1>
 <p style="font-size:18px">Το <b>SKG News</b> είναι ειδησεογραφικό site με έδρα τη Θεσσαλονίκη. Καλύπτουμε την επικαιρότητα της Θεσσαλονίκης, της Αθήνας, της επαρχίας, της ομογένειας και τα διεθνή θέματα, καθώς και τον καιρό.</p>
 <h2>Η σύνταξη</h2><p>Τα άρθρα γράφονται από τη σύνταξη του SKG News. Διασταυρώνουμε τις πληροφορίες με επίσημες ανακοινώσεις και αξιόπιστα μέσα ενημέρωσης και τις αποδίδουμε με δικά μας λόγια. Οι φωτογραφίες προέρχονται από ελεύθερες πηγές (Wikimedia Commons) και αναφέρεται πάντα ο δημιουργός τους.</p>
-<h2>Διορθώσεις</h2><p>Αν εντοπίσετε λάθος σε κάποιο άρθρο, γράψτε μας και θα το διορθώσουμε το συντομότερο.</p>
-<h2>Επικοινωνία</h2><p>Email: <a href="mailto:vathiotistheo@gmail.com" style="color:var(--red);font-weight:700">vathiotistheo@gmail.com</a><br>Για διαφήμιση: <a href="/diafimisi" style="color:var(--red);font-weight:700">σελίδα διαφήμισης</a></p></main>'''+footer("")
+<h2>Διορθώσεις</h2><p>Αν εντοπίσετε λάθος σε κάποιο άρθρο, γράψτε μας μέσω της φόρμας και θα το διορθώσουμε το συντομότερο.</p>
+<h2>Επικοινωνία</h2><p>Για επικοινωνία, διορθώσεις ή διαφήμιση χρησιμοποιήστε τη <a href="/diafimisi#forma" style="color:var(--red);font-weight:700">φόρμα επικοινωνίας</a>.</p></main>'''+footer("")
 open(f"{OUT}/sxetika.html","w").write(_ab)
 open(f"{OUT}/robots.txt","w").write("User-agent: *\nAllow: /\nDisallow: /kodikas\nDisallow: /tools/\n\nSitemap: https://skgnews24.gr/sitemap.xml\nSitemap: https://skgnews24.gr/news-sitemap.xml\n")
