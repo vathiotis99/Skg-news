@@ -1,0 +1,275 @@
+import json, html, os, shutil
+import pathlib
+OUT=str(pathlib.Path(__file__).resolve().parent.parent)
+A=json.load(open(f"{OUT}/data/articles.json"))
+A.sort(key=lambda a:(a["date_iso"],a.get("order",0)),reverse=True)
+CATID={"Πολιτική":"politiki","Θεσσαλονίκη":"thessaloniki","Κοινωνία":"koinonia","Καιρός":"kairos"}
+E=html.escape
+CSS=r""":root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#5b5f66,#a7abb2);--line:light-dark(#e3e3e3,#2a2c30);--red:#d4231b;--ad:light-dark(#f3f3f1,#1c1d20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.08;margin:0}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{border-bottom:3px solid var(--ink)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.logo{font:800 clamp(30px,5vw,46px)/1 Literata,Georgia,serif;letter-spacing:-.02em}
+.logo b{color:var(--red)}
+.date{color:var(--soft);font-size:14px}
+nav{display:flex;gap:22px;overflow-x:auto;padding-block:10px;border-top:1px solid var(--line);font-weight:700;font-size:15px}
+nav a{flex:none;padding-block:8px}nav a:hover,nav a:focus-visible{color:var(--red)}
+.kick{color:var(--red);font-weight:700;font-size:14px;margin-bottom:10px;display:block}
+.meta{font-size:14px;color:var(--soft);margin-top:14px}
+.tick{display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;overflow:hidden;font-size:15px;margin-top:16px}
+.tick b{background:var(--red);color:#fff;padding:3px 10px;border-radius:4px;flex:none}
+.tick a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ads */
+.adw{margin-block:18px}
+.adw>small{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
+.ad{display:flex;align-items:center;justify-content:space-between;gap:16px;border-radius:10px;padding:16px 20px;background:#111;color:#fff;overflow:hidden;position:relative;min-height:96px}
+.ad strong{font:800 clamp(18px,2.4vw,24px)/1.15 Literata,Georgia,serif;display:block}
+.ad span{font-size:15px;opacity:.85}
+.ad em{font-style:normal;background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:10px 16px;flex:none;min-height:44px;display:flex;align-items:center}
+.ad.box{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:250px;background:var(--red)}
+.ad.box em{background:#fff;color:#111}
+.ad.box strong{font-size:28px}
+.ad:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(max-width:600px){.ad{flex-direction:column;align-items:flex-start}}
+/* layout */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,4vw,48px);border-top:1px solid var(--line);padding-top:28px}
+.sec{font:800 26px/1.1 Literata,Georgia,serif;margin:0 0 18px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sec a{font:700 14px Inter,sans-serif;color:var(--red)}
+aside .sticky{position:sticky;top:16px}
+.most{list-style:none;padding:0;margin:0 0 24px;counter-reset:m}
+.most li{counter-increment:m;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;padding-block:12px;border-bottom:1px solid var(--line);font-weight:700}
+.most li::before{content:counter(m);font:800 26px/1 Literata,serif;color:var(--red)}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}aside .sticky{position:static}}
+footer{background:var(--ink);color:var(--bg);margin-top:32px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;padding-block:32px;font-size:14px}
+footer .logo{font-size:30px}
+footer p{margin:6px 0 0;opacity:.75;max-width:52ch}
+footer .fl{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-weight:700}
+"""
+FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
+def head(title,desc,root):
+    return f'''<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+{FONTS}
+<link rel="stylesheet" href="{root}style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TWN19HT6M9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-TWN19HT6M9");</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4588144281896748" crossorigin="anonymous"></script>
+</head>
+<body>
+'''
+def header(root):
+    return f'''<header class="top"><div class="wrap">
+<div class="bar"><a class="logo" href="{root}index.html">SKG <b>News</b></a><span class="date" id="today"></span></div>
+<nav aria-label="Κατηγορίες"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#thessaloniki">Θεσσαλονίκη</a><a href="{root}index.html#koinonia">Κοινωνία</a><a href="{root}index.html#kairos">Καιρός</a><a href="{root}index.html#video">Βίντεο</a><a href="{root}diafimisi.html">Διαφήμιση</a></nav>
+</div></header>
+'''
+def ad(root,kind="wide"):
+    if kind=="box":
+        return f'<div class="adw"><small>Διαφήμιση</small><a class="ad box" href="{root}diafimisi.html#forma"><div><strong>Η επιχείρησή σου εδώ</strong><span>Προβολή σε όσους διαβάζουν τα νέα της Θεσσαλονίκης.</span></div><em>Μάθε πώς</em></a></div>'
+    return f'<div class="adw"><small>Διαφήμιση</small><a class="ad" href="{root}diafimisi.html#forma"><div><strong>Διαφημιστείτε στο SKG News</strong><span>Banner, θέσεις ανάμεσα στα άρθρα και χορηγούμενα βίντεο για τοπικές επιχειρήσεις.</span></div><em>Δείτε τις θέσεις</em></a></div>'
+def footer(root):
+    return f'''<footer><div class="wrap">
+<div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News και αναφέρουν πάντα τις πηγές τους.</p></div>
+<div class="fl"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#video">Βίντεο</a><a href="{root}diafimisi.html">Διαφημιστείτε</a><a href="{root}aporrito.html">Πολιτική απορρήτου</a></div>
+</div></footer>
+<script>{{try{{document.getElementById('today').textContent=new Date().toLocaleDateString('el-GR',{{weekday:'long',day:'numeric',month:'long',year:'numeric'}})}}catch(e){{}}}}</script>
+</body></html>
+'''
+os.makedirs(f"{OUT}/arthra",exist_ok=True)
+open(f"{OUT}/style.css","w").write(CSS)
+
+ART_CSS='''<style>
+.art{max-width:760px;padding-block:28px}
+.art h1{font-size:clamp(30px,4.4vw,46px)}
+.art .lead{font-size:19px;color:var(--soft);margin:16px 0 0;line-height:1.5}
+.art .body p{font-size:17px;line-height:1.7;margin:0 0 18px}
+.src{border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--soft)}
+.src a{color:var(--red);font-weight:700}
+.more{display:grid;gap:12px;margin-top:28px}
+.hero{margin:24px 0 0}.hero img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:var(--ad)}.hero figcaption{font-size:13px;color:var(--soft);margin-top:8px}.hero a{text-decoration:underline}
+.more a{font:700 18px/1.3 Literata,serif;border-bottom:1px solid var(--line);padding-bottom:12px}
+</style>'''
+for i,a in enumerate(A):
+    others=[b for b in A if b is not a][:3]
+    body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 else "") for j,p in enumerate(a["body"]))
+    src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
+    page=head(a["title"]+" | SKG News",a["lead"],"../")+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
+<main class="wrap"><div class="cols" style="border:0;padding-top:0">
+<article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>
+<figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: <a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})</figcaption></figure>
+<div class="body" style="margin-top:24px">{body}</div>
+<p class="src">Πηγές: {src}</p>
+<h2 class="sec" style="margin-top:32px">Διαβάστε ακόμα</h2><div class="more">{"".join(f'<a href="{b["slug"]}.html">{E(b["title"])}</a>' for b in others)}</div>
+</article>
+<aside><div class="sticky">{ad("../","box")}</div></aside>
+</div></main>
+'''+footer("../")
+    open(f"{OUT}/arthra/{a['slug']}.html","w").write(page)
+
+# ---- index
+import datetime
+_today=datetime.date.today().isoformat()
+try: _cal=[c for c in json.load(open(f"{OUT}/data/calendar.json")) if c["date"]>=_today]
+except Exception: _cal=[]
+CAL=('<div class="cal" aria-label="Επόμενες ημερομηνίες" style="margin-bottom:18px">'+"".join(f'<div><b>{E(c["label"])}</b><span>{E(c["day"])}<small>{E(c["text"])}</small></span></div>' for c in _cal)+'</div>') if _cal else ''
+L=A[0]
+feed=[{"t":a["title"],"k":a["cat"],"d":a["lead"],"u":f"arthra/{a['slug']}.html","im":a["img"]["u"],"id":""} for a in A[1:16]]
+_seen=set()
+for f in feed:
+    c=CATID.get(f["k"],"")
+    if c and c not in _seen and c!="politiki": f["id"]=c; _seen.add(c)
+feed.append({"t":"Κασσελάκης στον FM100: Όρος για συνεργασία η κατάργηση των ασυλιών","k":"Πολιτική · Βίντεο 56″","d":"Ο πρόεδρος των Δημοκρατών έθεσε ως προϋπόθεση την κατάργηση του άρθρου 86. Δείτε το απόσπασμα της συνέντευξης.","v":3,"id":""})
+def item(f,i):
+    idattr=f' id="{f["id"]}"' if f.get("id") else ""
+    if "v" in f:
+        return f'<article class="story"{idattr}><img src="img/clip{f["v"]}.jpg" alt="" class="vthumb" tabindex="0" data-v="{f["v"]}"><div><span class="kick">{E(f["k"])}</span><h2>{E(f["t"])}</h2><p>{E(f["d"])}</p><button type="button" data-v="{f["v"]}">▶ Δες το βίντεο</button></div></article>'
+    return f'<article class="story text"{idattr}><a href="{f["u"]}" class="th"><img src="{E(f["im"])}" alt="" loading="lazy"></a><div><span class="kick">{E(f["k"])}</span><h2><a href="{f["u"]}">{E(f["t"])}</a></h2><p>{E(f["d"])}</p><a class="rm" href="{f["u"]}">Διαβάστε περισσότερα →</a></div></article>'
+feedhtml="".join(item(f,i)+(ad("") if i in (1,3) else "") for i,f in enumerate(feed))
+vids=[(1,"Μειωμένη φορολογία και κάθαρση στους θεσμούς"),(2,"«Δεν είναι καριέρα για μένα η πολιτική»"),(3,"Κόκκινη γραμμή η κατάργηση των ασυλιών"),(4,"Αιχμές για δικαιοσύνη και εξουσία"),(5,"«Τελειώνει η μεταπολίτευση όπως την ξέραμε»")]
+idx=head("SKG News","Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα: πολιτική, καιρός, κοινωνία, βίντεο.","")+header("")+f'''<div class="wrap">
+{ad("")}
+<div class="tick"><b>Τώρα</b><a href="arthra/{L["slug"]}.html">{E(L["title"])}</a></div>
+</div>
+<style>
+.sl{{position:relative;margin-block:20px 28px;border-radius:18px;overflow:hidden;background:#111}}
+.track{{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}}
+.track::-webkit-scrollbar{{display:none}}
+.slide{{flex:0 0 100%;scroll-snap-align:start;position:relative;aspect-ratio:16/8;min-height:380px;display:block;color:#fff}}
+.slide img{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}}
+.cap{{position:absolute;inset:auto 0 0 0;padding:clamp(18px,4vw,40px);padding-bottom:52px;background:linear-gradient(transparent,rgba(0,0,0,.85) 45%)}}
+.cap .kick{{color:#fff;background:var(--red);display:inline-block;padding:3px 10px;border-radius:4px}}
+.cap h1{{font-size:clamp(26px,4vw,46px);max-width:24ch}}
+.cap p{{margin:10px 0 0;max-width:60ch;opacity:.9;font-size:16px}}
+.cap small{{display:block;margin-top:8px;font-size:13px;opacity:.7}}
+.arr{{position:absolute;top:40%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:24px;cursor:pointer}}
+.arr.l{{left:12px}}.arr.r{{right:12px}}
+.dots{{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:4px}}
+.dots button{{width:28px;height:28px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}}
+.dots button::after{{content:"";width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.5)}}
+.dots button[aria-current=true]::after{{background:#fff;width:24px;border-radius:5px}}
+@media(max-width:600px){{.slide{{aspect-ratio:auto;min-height:440px}}.cap p{{display:none}}.arr{{display:none}}}}
+.lead{{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding-block:clamp(24px,4vw,48px)}}
+.lead h1{{font-size:clamp(32px,4.6vw,52px)}}
+.lead p{{font-size:17px;color:var(--soft);max-width:62ch;margin:16px 0 0}}
+.cal{{background:var(--red);color:#fff;border-radius:18px;padding:28px;display:grid;gap:18px}}
+.cal div{{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid rgba(255,255,255,.35);padding-top:14px}}
+.cal div:first-child{{border:0;padding:0}}
+.cal b{{font:800 40px/1 Literata,serif}}
+.cal span{{font-weight:700;font-size:16px;line-height:1.35}}
+.cal small{{display:block;font-weight:400;opacity:.85;font-size:14px}}
+.limg{{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:block;background:var(--ad)}}
+.cr{{font-size:13px!important;color:var(--soft);margin:6px 0 14px!important}}
+.go{{display:inline-flex;margin-top:18px;background:var(--ink);color:var(--bg);font-weight:700;border-radius:8px;padding:0 18px;min-height:44px;align-items:center}}
+@media(max-width:760px){{.lead{{grid-template-columns:minmax(0,1fr)}}}}
+.story{{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;padding-block:20px;border-bottom:1px solid var(--line)}}
+.story.text{{grid-template-columns:200px minmax(0,1fr)}}
+.story .th img{{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--ad)}}
+@media(max-width:560px){{.story.text{{grid-template-columns:minmax(0,1fr)}}}}
+.story img{{width:130px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;cursor:pointer}}
+.story h2{{font-size:clamp(22px,2.6vw,28px)}}
+.story h2 a:hover{{color:var(--red)}}
+.story p{{margin:10px 0 0;color:var(--soft)}}
+.rm{{display:inline-block;margin-top:10px;font-weight:700;color:var(--red)}}
+.story button{{margin-top:12px;font:700 15px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 18px;cursor:pointer}}
+.vids{{padding-block:36px}}
+.rail{{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}}
+.rail figure{{flex:0 0 min(62%,230px);scroll-snap-align:start;margin:0}}
+.rail video{{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block;object-fit:cover}}
+.rail figcaption{{font-weight:700;margin-top:8px;font-size:15px;line-height:1.35}}
+.nav2{{display:flex;gap:8px}}
+.nav2 button{{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}}
+</style>
+<main class="wrap">
+<section class="sl" id="politiki" aria-label="Κύρια θέματα">
+<div class="track" id="track">{"".join(f'<a class="slide" href="arthra/{a["slug"]}.html"><img src="{E(a["img"]["u"])}" alt="" {'loading="lazy"' if k else ''}><div class="cap"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p>{E(a["lead"])}</p><small>Φωτ.: {E(a["img"]["au"])} / Wikimedia Commons ({E(a["img"]["lic"])})</small></div></a>' for k,a in enumerate(A[:5]))}</div>
+<button class="arr l" id="sprev" aria-label="Προηγούμενο θέμα">‹</button><button class="arr r" id="snext" aria-label="Επόμενο θέμα">›</button>
+<div class="dots" id="dots">{"".join(f'<button aria-label="Θέμα {k+1}" data-i="{k}"></button>' for k in range(min(5,len(A))))}</div>
+</section>
+<div class="cols">
+<div><h2 class="sec">Τελευταία νέα <a href="#video">Βίντεο</a></h2><div id="feed">{feedhtml}</div></div>
+<aside><div class="sticky">{CAL}{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="arthra/{a["slug"]}.html">{E(a["title"])}</a></li>' for a in A[:4])}</ol>{ad("","box")}</div></aside>
+</div>
+<section class="vids" id="video">
+<h2 class="sec">Βίντεο <span class="nav2"><button id="prev" aria-label="Προηγούμενο">‹</button><button id="next" aria-label="Επόμενο">›</button></span></h2>
+<div class="rail" id="rail">{"".join(f'<figure><video id="rv{v}" controls playsinline preload="none" poster="img/clip{v}.jpg" src="v/clip{v}.mp4"></video><figcaption>Κασσελάκης στον FM100: {E(t)}</figcaption></figure>' for v,t in vids)}</div>
+</section>
+</main>
+<script>{{
+const tr=document.getElementById('track'),ds=[...document.querySelectorAll('#dots button')],n=ds.length;let cur=0,timer;
+const go=i=>{{cur=(i+n)%n;tr.scrollTo({{left:cur*tr.clientWidth,behavior:'smooth'}});mark()}};
+const mark=()=>ds.forEach((d,k)=>d.setAttribute('aria-current',k===cur));
+tr.addEventListener('scroll',()=>{{const i=Math.round(tr.scrollLeft/tr.clientWidth);if(i!==cur){{cur=i;mark()}}}},{{passive:true}});
+ds.forEach(d=>d.onclick=()=>{{go(+d.dataset.i);restart()}});
+document.getElementById('sprev').onclick=()=>{{go(cur-1);restart()}};document.getElementById('snext').onclick=()=>{{go(cur+1);restart()}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const restart=()=>{{clearInterval(timer);if(!reduce)timer=setInterval(()=>go(cur+1),5000)}};
+const sl=document.querySelector('.sl');sl.addEventListener('mouseenter',()=>clearInterval(timer));sl.addEventListener('mouseleave',restart);sl.addEventListener('touchstart',()=>clearInterval(timer),{{passive:true}});sl.addEventListener('touchend',restart);
+mark();restart();
+const rail=document.getElementById('rail');
+const play=v=>{{const el=document.getElementById('rv'+v);document.getElementById('video').scrollIntoView({{behavior:'smooth'}});el.scrollIntoView({{behavior:'smooth',block:'nearest',inline:'start'}});try{{const p=el.play();p&&p.catch(()=>{{}})}}catch(e){{}}}};
+document.getElementById('feed').addEventListener('click',e=>{{const t=e.target.closest('[data-v]');if(t)play(t.dataset.v)}});
+const step=d=>rail.scrollBy({{left:d*rail.clientWidth*0.8,behavior:'smooth'}});
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+}}</script>
+'''+footer("")
+open(f"{OUT}/index.html","w").write(idx)
+
+# ---- advertising page
+adp=head("Διαφήμιση | SKG News","Διαφημιστείτε στο SKG News: banner, θέσεις στα άρθρα και χορηγούμενα βίντεο.","")+header("")+'''<style>
+.hero{padding-block:36px}.hero h1{font-size:clamp(32px,4.6vw,50px);max-width:18ch}.hero p{font-size:18px;color:var(--soft);max-width:60ch}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-block:20px 36px}
+.pk div{border:1px solid var(--line);border-radius:14px;padding:22px}.pk h3{font-size:24px;margin-bottom:8px}.pk p{color:var(--soft);margin:0}
+.pk b{display:block;color:var(--red);font-size:14px;margin-bottom:8px}
+.cf{border-top:3px solid var(--ink);padding-top:24px;max-width:820px}
+.cf form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.cf label{display:grid;gap:6px;font-weight:700;font-size:15px}.cf .full{grid-column:1/-1}
+.cf input,.cf select,.cf textarea{font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.cf input:focus-visible,.cf select:focus-visible,.cf textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.cf button{grid-column:1/-1;justify-self:start;font:700 16px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:8px;min-height:48px;padding:0 28px;cursor:pointer}
+</style><main class="wrap"><section class="hero"><span class="kick">Διαφήμιση</span><h1>Η επιχείρησή σου μπροστά στους αναγνώστες της Θεσσαλονίκης</h1><p>Το SKG News δημοσιεύει καθημερινά ειδήσεις για τη Θεσσαλονίκη και την Ελλάδα. Διάλεξε τη θέση που ταιριάζει στην επιχείρησή σου.</p></section>
+<div class="pk">
+<div><b>Σε κάθε σελίδα</b><h3>Banner κορυφής</h3><p>Η πρώτη διαφήμιση που βλέπει ο αναγνώστης, σε υπολογιστή και κινητό.</p></div>
+<div><b>Δίπλα στις ειδήσεις</b><h3>Πλαϊνό κουτί</h3><p>Μένει ορατό όσο ο αναγνώστης κατεβαίνει στη σελίδα.</p></div>
+<div><b>Μέσα στη ροή</b><h3>Ανάμεσα στα άρθρα</h3><p>Εμφανίζεται ανάμεσα στις ειδήσεις και μέσα στα άρθρα.</p></div>
+<div><b>Κάθετο βίντεο</b><h3>Χορηγούμενο βίντεο</h3><p>Βίντεο για την επιχείρησή σου στην ενότητα Βίντεο, έτοιμο και για Reels/TikTok.</p></div>
+</div>
+<section class="cf" id="forma"><h2 class="sec">Ζητήστε προσφορά</h2><p class="meta" style="margin:0 0 18px">Συμπληρώστε τη φόρμα και θα επικοινωνήσουμε μαζί σας για τιμές και διαθεσιμότητα.</p>
+<form action="https://formsubmit.co/vathiotistheo@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="Νέο αίτημα διαφήμισης – SKG News">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_next" value="https://skgnews24.gr/efxaristoume.html">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label for="f-name">Ονοματεπώνυμο<input id="f-name" name="Ονοματεπώνυμο" required autocomplete="name"></label>
+<label for="f-biz">Επιχείρηση<input id="f-biz" name="Επιχείρηση" required autocomplete="organization"></label>
+<label for="f-tel">Τηλέφωνο<input id="f-tel" name="Τηλέφωνο" type="tel" required autocomplete="tel"></label>
+<label for="f-mail">Email<input id="f-mail" name="email" type="email" required autocomplete="email"></label>
+<label for="f-pos" class="full">Θέση που σας ενδιαφέρει<select id="f-pos" name="Θέση"><option>Banner κορυφής</option><option>Πλαϊνό κουτί</option><option>Ανάμεσα στα άρθρα</option><option>Χορηγούμενο βίντεο</option><option>Δεν είμαι σίγουρος/η – θέλω πρόταση</option></select></label>
+<label for="f-msg" class="full">Μήνυμα<textarea id="f-msg" name="Μήνυμα" rows="4" placeholder="Πείτε μας λίγα λόγια για την επιχείρησή σας"></textarea></label>
+<button type="submit">Αποστολή</button>
+</form></section>
+</main>'''+footer("")
+open(f"{OUT}/diafimisi.html","w").write(adp)
+
+ty=head("Ευχαριστούμε | SKG News","Το αίτημά σας στάλθηκε.","")+header("")+'<main class="wrap" style="padding-block:48px;max-width:760px"><span class="kick">Διαφήμιση</span><h1 style="font-size:clamp(30px,4vw,44px)">Ευχαριστούμε! Λάβαμε το αίτημά σας.</h1><p style="font-size:18px;color:var(--soft)">Θα επικοινωνήσουμε μαζί σας σύντομα για τιμές και διαθεσιμότητα.</p><a href="index.html" style="display:inline-flex;margin-top:12px;background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:0 20px;min-height:44px;align-items:center">Πίσω στις ειδήσεις</a></main>'+footer("")
+open(f"{OUT}/efxaristoume.html","w").write(ty)
+pp=head("Πολιτική απορρήτου | SKG News","Πολιτική απορρήτου και cookies του SKG News.","")+header("")+'''<style>.pp{max-width:760px;padding-block:32px}.pp h1{font-size:clamp(30px,4vw,44px);margin-bottom:18px}.pp h2{font-size:22px;margin:24px 0 8px}.pp p{font-size:17px;line-height:1.7}</style>
+<main class="wrap pp"><h1>Πολιτική απορρήτου</h1>
+<p>Το SKG News σέβεται την ιδιωτικότητα των επισκεπτών του. Η σελίδα αυτή εξηγεί ποια στοιχεία μπορεί να συλλέγονται όταν επισκέπτεστε το skgnews24.gr.</p>
+<h2>Στοιχεία που συλλέγουμε</h2><p>Δεν ζητάμε εγγραφή και δεν συλλέγουμε προσωπικά στοιχεία μέσω του site. Ο πάροχος φιλοξενίας μπορεί να καταγράφει τεχνικά στοιχεία πρόσβασης (π.χ. διεύθυνση IP, τύπο συσκευής) για λόγους ασφάλειας και λειτουργίας.</p>
+<h2>Cookies και διαφημίσεις</h2><p>Στο μέλλον το site μπορεί να προβάλλει διαφημίσεις μέσω τρίτων, όπως το Google AdSense. Οι πάροχοι αυτοί, συμπεριλαμβανομένης της Google, μπορεί να χρησιμοποιούν cookies για να προβάλλουν διαφημίσεις με βάση προηγούμενες επισκέψεις σας σε αυτό ή άλλα sites. Μπορείτε να απενεργοποιήσετε τις εξατομικευμένες διαφημίσεις από τις Ρυθμίσεις διαφημίσεων της Google.</p>
+<h2>Φόρμα επικοινωνίας</h2><p>Όταν συμπληρώνετε τη φόρμα στη σελίδα «Διαφήμιση», τα στοιχεία που δίνετε (όνομα, επιχείρηση, τηλέφωνο, email, μήνυμα) αποστέλλονται μέσω της υπηρεσίας FormSubmit στη σύνταξη, μόνο για να απαντήσουμε στο αίτημά σας.</p><h2>Σύνδεσμοι προς άλλα sites</h2><p>Τα άρθρα μας περιέχουν συνδέσμους προς τις πηγές τους. Δεν ευθυνόμαστε για την πολιτική απορρήτου των sites αυτών.</p>
+<h2>Αλλαγές</h2><p>Η πολιτική αυτή μπορεί να ενημερώνεται. Τελευταία ενημέρωση: Δεκέμβριος 2026.</p>
+</main>'''+footer("")
+open(f"{OUT}/aporrito.html","w").write(pp)
+print("built",len(A),"articles")
