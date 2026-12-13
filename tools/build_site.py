@@ -80,7 +80,7 @@ def ad(root,kind="wide"):
     return f'<div class="adw"><small>Διαφήμιση</small><a class="ad" href="{root}diafimisi.html#forma"><div><strong>Διαφημιστείτε στο SKG News</strong><span>Banner, θέσεις ανάμεσα στα άρθρα και χορηγούμενα βίντεο για τοπικές επιχειρήσεις.</span></div><em>Δείτε τις θέσεις</em></a></div>'
 def footer(root):
     return f'''<footer><div class="wrap">
-<div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News και αναφέρουν πάντα τις πηγές τους.</p></div>
+<div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
 <div class="fl"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#video">Βίντεο</a><a href="{root}diafimisi.html">Διαφημιστείτε</a><a href="{root}aporrito.html">Πολιτική απορρήτου</a></div>
 </div></footer>
 <script>{{try{{document.getElementById('today').textContent=new Date().toLocaleDateString('el-GR',{{weekday:'long',day:'numeric',month:'long',year:'numeric'}})}}catch(e){{}}}}</script>
@@ -109,7 +109,6 @@ for i,a in enumerate(A):
 <article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>
 <figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: <a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})</figcaption></figure>
 <div class="body" style="margin-top:24px">{body}</div>
-<p class="src">Πηγές: {src}</p>
 <h2 class="sec" style="margin-top:32px">Διαβάστε ακόμα</h2><div class="more">{"".join(f'<a href="{b["slug"]}.html">{E(b["title"])}</a>' for b in others)}</div>
 </article>
 <aside><div class="sticky">{ad("../","box")}</div></aside>
