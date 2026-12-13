@@ -7,5 +7,5 @@ def build_poll(OUT, head, header, footer):
     COLS=["#1f5fbf","#d4231b","#2e9e5b","#e08a00","#7a3fb0","#00a3a3","#c2185b","#6d6d6d","#8d6e2f"]
     pj=json.dumps([{"id":i,"n":n,"l":l,"c":COLS[k]} for k,(i,n,l) in enumerate(PARTIES)],ensure_ascii=False)
     body=open(f"{OUT}/tools/poll_body.html",encoding="utf-8").read().replace("__EP__",json.dumps(_poll.get("endpoint",""))).replace("__P__",pj)
-    ph=head("Ψηφοφορία αναγνωστών | SKG News","Ποιο κόμμα θα ψηφίζατε αν γίνονταν σήμερα εκλογές; Ψηφίστε στην ψηφοφορία αναγνωστών του SKG News.","")+header("")+body+footer("")
+    ph=head("Ποιο κόμμα θα ψηφίζατε σήμερα; Ψηφίστε και δείτε τα αποτελέσματα live","Ψηφοφορία αναγνωστών του SKG News: ΝΔ, ΕΛΑΣ, ΠΑΣΟΚ, ΣΥΡΙΖΑ, Ελληνική Λύση, Πλεύση Ελευθερίας, ΜέΡΑ25, Φωνή Λογικής, Δημοκράτες.","",img="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/The_Hellenic_Parliament_and_Syntagma_Square_on_May_24%2C_2019.jpg/1280px-The_Hellenic_Parliament_and_Syntagma_Square_on_May_24%2C_2019.jpg",url="https://skgnews24.gr/psifoforia.html")+header("")+body+footer("")
     open(f"{OUT}/psifoforia.html","w",encoding="utf-8").write(ph)

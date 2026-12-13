@@ -53,7 +53,8 @@ footer p{margin:6px 0 0;opacity:.75;max-width:52ch}
 footer .fl{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-weight:700}
 """
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
-def head(title,desc,root):
+def head(title,desc,root,img=None,url=None,typ="website"):
+    og=f'<meta property="og:site_name" content="SKG News"><meta property="og:type" content="{typ}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="el_GR"><meta name="twitter:card" content="summary_large_image">'+(f'<meta property="og:image" content="{E(img)}"><meta name="twitter:image" content="{E(img)}">' if img else '')+(f'<meta property="og:url" content="{E(url)}"><link rel="canonical" href="{E(url)}">' if url else '')
     return f'''<!DOCTYPE html>
 <html lang="el">
 <head>
@@ -61,6 +62,7 @@ def head(title,desc,root):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
+{og}
 {FONTS}
 <link rel="stylesheet" href="{root}style.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TWN19HT6M9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-TWN19HT6M9");</script>
@@ -104,7 +106,7 @@ for i,a in enumerate(A):
     others=[b for b in A if b is not a][:3]
     body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 else "") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
-    page=head(a["title"]+" | SKG News",a["lead"],"../")+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
+    page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}.html",typ="article")+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
 <article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>
 <figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: <a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})</figcaption></figure>
@@ -136,7 +138,7 @@ def item(f,i):
     return f'<article class="story text"{idattr}><a href="{f["u"]}" class="th"><img src="{E(f["im"])}" alt="" loading="lazy"></a><div><span class="kick">{E(f["k"])}</span><h2><a href="{f["u"]}">{E(f["t"])}</a></h2><p>{E(f["d"])}</p><a class="rm" href="{f["u"]}">Διαβάστε περισσότερα →</a></div></article>'
 feedhtml="".join(item(f,i)+(ad("") if i in (1,3) else "") for i,f in enumerate(feed))
 vids=[(1,"Μειωμένη φορολογία και κάθαρση στους θεσμούς"),(2,"«Δεν είναι καριέρα για μένα η πολιτική»"),(3,"Κόκκινη γραμμή η κατάργηση των ασυλιών"),(4,"Αιχμές για δικαιοσύνη και εξουσία"),(5,"«Τελειώνει η μεταπολίτευση όπως την ξέραμε»")]
-idx=head("SKG News","Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα: πολιτική, καιρός, κοινωνία, βίντεο.","")+header("")+f'''<div class="wrap">
+idx=head("SKG News – "+L["title"],L["lead"],"",img=L["img"]["u"],url="https://skgnews24.gr/")+header("")+f'''<div class="wrap">
 {ad("")}
 <div class="tick"><b>Τώρα</b><a href="arthra/{L["slug"]}.html">{E(L["title"])}</a></div>
 </div>
