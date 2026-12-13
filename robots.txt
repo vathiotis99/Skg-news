@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /kodikas
+Disallow: /tools/
+
+Sitemap: https://skgnews24.gr/sitemap.xml

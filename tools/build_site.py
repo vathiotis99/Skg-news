@@ -169,87 +169,8 @@ def item(f,i):
         return f'<article class="story"{idattr}><img src="img/clip{f["v"]}.jpg" alt="" class="vthumb" tabindex="0" data-v="{f["v"]}"><div><span class="kick">{E(f["k"])}</span><h2>{E(f["t"])}</h2><p>{E(f["d"])}</p><button type="button" data-v="{f["v"]}">▶ Δες το βίντεο</button></div></article>'
     return f'<article class="story text"{idattr}><a href="{f["u"]}" class="th"><img src="{E(f["im"])}" alt="" loading="lazy"></a><div><span class="kick">{E(f["k"])}</span><h2><a href="{f["u"]}">{E(f["t"])}</a></h2><p>{E(f["d"])}</p><a class="rm" href="{f["u"]}">Διαβάστε περισσότερα →</a></div></article>'
 feedhtml="".join(item(f,i)+(ad("") if i in (1,3) else "") for i,f in enumerate(feed))
-vids=[(1,"Μειωμένη φορολογία και κάθαρση στους θεσμούς"),(2,"«Δεν είναι καριέρα για μένα η πολιτική»"),(3,"Κόκκινη γραμμή η κατάργηση των ασυλιών"),(4,"Αιχμές για δικαιοσύνη και εξουσία"),(5,"«Τελειώνει η μεταπολίτευση όπως την ξέραμε»")]
-idx=head("SKG News – "+L["title"],L["lead"],"",img=L["img"]["u"],url="https://skgnews24.gr/")+header("")+f'''<div class="wrap">
-{ad("")}
-<div class="tick"><b>Τώρα</b><a href="/arthra/{L["slug"]}">{E(L["title"])}</a></div>
-</div>
-<style>
-.sl{{position:relative;margin-block:20px 28px;border-radius:18px;overflow:hidden;background:#111}}
-.track{{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}}
-.track::-webkit-scrollbar{{display:none}}
-.slide{{flex:0 0 100%;scroll-snap-align:start;position:relative;aspect-ratio:16/8;min-height:380px;display:block;color:#fff}}
-.slide img{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}}
-.cap{{position:absolute;inset:auto 0 0 0;padding:clamp(18px,4vw,40px);padding-bottom:52px;background:linear-gradient(transparent,rgba(0,0,0,.85) 45%)}}
-.cap .kick{{color:#fff;background:var(--red);display:inline-block;padding:3px 10px;border-radius:4px}}
-.cap h1{{font-size:clamp(26px,4vw,46px);max-width:24ch}}
-.cap p{{margin:10px 0 0;max-width:60ch;opacity:.9;font-size:16px}}
-.cap small{{display:block;margin-top:8px;font-size:13px;opacity:.7}}
-.arr{{position:absolute;top:40%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:24px;cursor:pointer}}
-.arr.l{{left:12px}}.arr.r{{right:12px}}
-.dots{{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:4px}}
-.dots button{{width:28px;height:28px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}}
-.dots button::after{{content:"";width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.5)}}
-.dots button[aria-current=true]::after{{background:#fff;width:24px;border-radius:5px}}
-@media(max-width:600px){{.slide{{aspect-ratio:auto;min-height:440px}}.cap p{{display:none}}.arr{{display:none}}}}
-.lead{{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding-block:clamp(24px,4vw,48px)}}
-.lead h1{{font-size:clamp(32px,4.6vw,52px)}}
-.lead p{{font-size:17px;color:var(--soft);max-width:62ch;margin:16px 0 0}}
-.cal{{background:var(--red);color:#fff;border-radius:18px;padding:28px;display:grid;gap:18px}}
-.cal div{{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid rgba(255,255,255,.35);padding-top:14px}}
-.cal div:first-child{{border:0;padding:0}}
-.cal b{{font:800 40px/1 Literata,serif}}
-.cal span{{font-weight:700;font-size:16px;line-height:1.35}}
-.cal small{{display:block;font-weight:400;opacity:.85;font-size:14px}}
-.limg{{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:block;background:var(--ad)}}
-.cr{{font-size:13px!important;color:var(--soft);margin:6px 0 14px!important}}
-.pollcta{{display:grid;gap:6px;border:2px solid var(--ink);border-radius:14px;padding:18px;margin-bottom:18px}}.pollcta b{{font:800 22px/1.15 Literata,serif}}.pollcta span{{color:var(--soft);font-size:15px}}.pollcta em{{font-style:normal;font-weight:700;color:var(--red)}}
-.go{{display:inline-flex;margin-top:18px;background:var(--ink);color:var(--bg);font-weight:700;border-radius:8px;padding:0 18px;min-height:44px;align-items:center}}
-@media(max-width:760px){{.lead{{grid-template-columns:minmax(0,1fr)}}}}
-.story{{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;padding-block:20px;border-bottom:1px solid var(--line)}}
-.story.text{{grid-template-columns:200px minmax(0,1fr)}}
-.story .th img{{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--ad)}}
-@media(max-width:560px){{.story.text{{grid-template-columns:minmax(0,1fr)}}}}
-.story img{{width:130px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;cursor:pointer}}
-.story h2{{font-size:clamp(22px,2.6vw,28px)}}
-.story h2 a:hover{{color:var(--red)}}
-.story p{{margin:10px 0 0;color:var(--soft)}}
-.rm{{display:inline-block;margin-top:10px;font-weight:700;color:var(--red)}}
-.story button{{margin-top:12px;font:700 15px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 18px;cursor:pointer}}
-.vids{{padding-block:36px}}
-.rail{{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}}
-.rail figure{{flex:0 0 min(62%,230px);scroll-snap-align:start;margin:0}}
-.rail video{{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block;object-fit:cover}}
-.rail figcaption{{font-weight:700;margin-top:8px;font-size:15px;line-height:1.35}}
-.nav2{{display:flex;gap:8px}}
-.nav2 button{{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}}
-</style>
-<main class="wrap">
-<section class="sl" id="politiki" aria-label="Κύρια θέματα">
-<div class="track" id="track">{"".join(f'<a class="slide" href="/arthra/{a["slug"]}"><img src="{E(a["img"]["u"])}" alt="" {'loading="lazy"' if k else ''}><div class="cap"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p>{E(a["lead"])}</p><small>Φωτ.: {E(a["img"]["au"])} / Wikimedia Commons ({E(a["img"]["lic"])})</small></div></a>' for k,a in enumerate(A[:5]))}</div>
-<button class="arr l" id="sprev" aria-label="Προηγούμενο θέμα">‹</button><button class="arr r" id="snext" aria-label="Επόμενο θέμα">›</button>
-<div class="dots" id="dots">{"".join(f'<button aria-label="Θέμα {k+1}" data-i="{k}"></button>' for k in range(min(5,len(A))))}</div>
-</section>
-{POLL}
-<div class="cols">
-<div><h2 class="sec">Τελευταία νέα</h2><div id="feed">{feedhtml}</div></div>
-<aside><div class="sticky">{CAL}{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="/arthra/{a["slug"]}">{E(a["title"])}</a></li>' for a in A[:4])}</ol>{ad("","box")}</div></aside>
-</div>
-
-</main>
-<script>{{
-const tr=document.getElementById('track'),ds=[...document.querySelectorAll('#dots button')],n=ds.length;let cur=0,timer;
-const go=i=>{{cur=(i+n)%n;tr.scrollTo({{left:cur*tr.clientWidth,behavior:'smooth'}});mark()}};
-const mark=()=>ds.forEach((d,k)=>d.setAttribute('aria-current',k===cur));
-tr.addEventListener('scroll',()=>{{const i=Math.round(tr.scrollLeft/tr.clientWidth);if(i!==cur){{cur=i;mark()}}}},{{passive:true}});
-ds.forEach(d=>d.onclick=()=>{{go(+d.dataset.i);restart()}});
-document.getElementById('sprev').onclick=()=>{{go(cur-1);restart()}};document.getElementById('snext').onclick=()=>{{go(cur+1);restart()}};
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const restart=()=>{{clearInterval(timer);if(!reduce)timer=setInterval(()=>go(cur+1),5000)}};
-const sl=document.querySelector('.sl');sl.addEventListener('mouseenter',()=>clearInterval(timer));sl.addEventListener('mouseleave',restart);sl.addEventListener('touchstart',()=>clearInterval(timer),{{passive:true}});sl.addEventListener('touchend',restart);
-mark();restart();
-}}</script>
-'''+footer("")
+from home import build_home
+idx=build_home(A,E,head,header,footer,ad,POLL,CAL,CATID)
 open(f"{OUT}/index.html","w").write(idx)
 
 # ---- category pages
@@ -317,3 +238,12 @@ pp=head("Πολιτική απορρήτου | SKG News","Πολιτική απ�
 </main>'''+footer("")
 open(f"{OUT}/aporrito.html","w").write(pp)
 print("built",len(A),"articles")
+
+# ---- sitemap & robots (για Google)
+_urls=["https://skgnews24.gr/"]+[f"https://skgnews24.gr/{c}" for c in CATID.values()]+["https://skgnews24.gr/psifoforia","https://skgnews24.gr/diafimisi"]
+_sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+_sm+="".join(f"<url><loc>{u}</loc><changefreq>hourly</changefreq></url>\n" for u in _urls)
+_sm+="".join(f"<url><loc>https://skgnews24.gr/arthra/{a['slug']}</loc><lastmod>{a['date_iso']}</lastmod></url>\n" for a in A)
+_sm+="</urlset>\n"
+open(f"{OUT}/sitemap.xml","w").write(_sm)
+open(f"{OUT}/robots.txt","w").write("User-agent: *\nAllow: /\nDisallow: /kodikas\nDisallow: /tools/\n\nSitemap: https://skgnews24.gr/sitemap.xml\n")
