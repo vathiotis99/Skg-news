@@ -64,7 +64,7 @@ def head(title,desc,root,img=None,url=None,typ="website"):
 <meta name="description" content="{E(desc)}">
 {og}
 {FONTS}
-<link rel="stylesheet" href="{root}style.css">
+<link rel="stylesheet" href="/style.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TWN19HT6M9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-TWN19HT6M9");</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4588144281896748" crossorigin="anonymous"></script>
 </head>
@@ -72,18 +72,18 @@ def head(title,desc,root,img=None,url=None,typ="website"):
 '''
 def header(root):
     return f'''<header class="top"><div class="wrap">
-<div class="bar"><a class="logo" href="{root}index.html">SKG <b>News</b></a><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}index.html#thessaloniki">Θεσσαλονίκη</a><a href="{root}index.html#athina">Αθήνα</a><a href="{root}index.html#eparxia">Επαρχία</a><a href="{root}index.html#koinonia">Κοινωνία</a><a href="{root}index.html#kairos">Καιρός</a><a href="{root}psifoforia.html">Ψηφοφορία</a><a href="{root}diafimisi.html">Διαφήμιση</a></nav>
+<div class="bar"><a class="logo" href="/">SKG <b>News</b></a><span class="date" id="today"></span></div>
+<nav aria-label="Κατηγορίες"><a href="/#politiki">Πολιτική</a><a href="/#thessaloniki">Θεσσαλονίκη</a><a href="/#athina">Αθήνα</a><a href="/#eparxia">Επαρχία</a><a href="/#koinonia">Κοινωνία</a><a href="/#kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a></nav>
 </div></header>
 '''
 def ad(root,kind="wide"):
     if kind=="box":
-        return f'<div class="adw"><small>Διαφήμιση</small><a class="ad box" href="{root}diafimisi.html#forma"><div><strong>Η επιχείρησή σου εδώ</strong><span>Προβολή σε όσους διαβάζουν τα νέα της Θεσσαλονίκης.</span></div><em>Μάθε πώς</em></a></div>'
-    return f'<div class="adw"><small>Διαφήμιση</small><a class="ad" href="{root}diafimisi.html#forma"><div><strong>Διαφημιστείτε στο SKG News</strong><span>Banner και θέσεις ανάμεσα στα άρθρα για τοπικές επιχειρήσεις.</span></div><em>Δείτε τις θέσεις</em></a></div>'
+        return f'<div class="adw"><small>Διαφήμιση</small><a class="ad box" href="/diafimisi#forma"><div><strong>Η επιχείρησή σου εδώ</strong><span>Προβολή σε όσους διαβάζουν τα νέα της Θεσσαλονίκης.</span></div><em>Μάθε πώς</em></a></div>'
+    return f'<div class="adw"><small>Διαφήμιση</small><a class="ad" href="/diafimisi#forma"><div><strong>Διαφημιστείτε στο SKG News</strong><span>Banner και θέσεις ανάμεσα στα άρθρα για τοπικές επιχειρήσεις.</span></div><em>Δείτε τις θέσεις</em></a></div>'
 def footer(root):
     return f'''<footer><div class="wrap">
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
-<div class="fl"><a href="{root}index.html#politiki">Πολιτική</a><a href="{root}diafimisi.html">Διαφημιστείτε</a><a href="{root}aporrito.html">Πολιτική απορρήτου</a></div>
+<div class="fl"><a href="/#politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
 </div></footer>
 <script>{{try{{document.getElementById('today').textContent=new Date().toLocaleDateString('el-GR',{{weekday:'long',day:'numeric',month:'long',year:'numeric'}})}}catch(e){{}}}}</script>
 </body></html>
@@ -106,12 +106,12 @@ for i,a in enumerate(A):
     others=[b for b in A if b is not a][:3]
     body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 else "") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
-    page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}.html",typ="article")+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
+    page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article")+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
 <article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>
 <figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: <a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})</figcaption></figure>
 <div class="body" style="margin-top:24px">{body}</div>
-<h2 class="sec" style="margin-top:32px">Διαβάστε ακόμα</h2><div class="more">{"".join(f'<a href="{b["slug"]}.html">{E(b["title"])}</a>' for b in others)}</div>
+<h2 class="sec" style="margin-top:32px">Διαβάστε ακόμα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}">{E(b["title"])}</a>' for b in others)}</div>
 </article>
 <aside><div class="sticky">{ad("../","box")}</div></aside>
 </div></main>
@@ -128,7 +128,7 @@ try: _cal=[c for c in json.load(open(f"{OUT}/data/calendar.json")) if c["date"]>
 except Exception: _cal=[]
 CAL=('<div class="cal" aria-label="Επόμενες ημερομηνίες" style="margin-bottom:18px">'+"".join(f'<div><b>{E(c["label"])}</b><span>{E(c["day"])}<small>{E(c["text"])}</small></span></div>' for c in _cal)+'</div>') if _cal else ''
 L=A[0]
-feed=[{"t":a["title"],"k":a["cat"],"d":a["lead"],"u":f"arthra/{a['slug']}.html","im":a["img"]["u"],"id":""} for a in A[1:16]]
+feed=[{"t":a["title"],"k":a["cat"],"d":a["lead"],"u":f"/arthra/{a['slug']}","im":a["img"]["u"],"id":""} for a in A[1:16]]
 _seen=set()
 for f in feed:
     c=CATID.get(f["k"],"")
@@ -142,7 +142,7 @@ feedhtml="".join(item(f,i)+(ad("") if i in (1,3) else "") for i,f in enumerate(f
 vids=[(1,"Μειωμένη φορολογία και κάθαρση στους θεσμούς"),(2,"«Δεν είναι καριέρα για μένα η πολιτική»"),(3,"Κόκκινη γραμμή η κατάργηση των ασυλιών"),(4,"Αιχμές για δικαιοσύνη και εξουσία"),(5,"«Τελειώνει η μεταπολίτευση όπως την ξέραμε»")]
 idx=head("SKG News – "+L["title"],L["lead"],"",img=L["img"]["u"],url="https://skgnews24.gr/")+header("")+f'''<div class="wrap">
 {ad("")}
-<div class="tick"><b>Τώρα</b><a href="arthra/{L["slug"]}.html">{E(L["title"])}</a></div>
+<div class="tick"><b>Τώρα</b><a href="/arthra/{L["slug"]}">{E(L["title"])}</a></div>
 </div>
 <style>
 .sl{{position:relative;margin-block:20px 28px;border-radius:18px;overflow:hidden;background:#111}}
@@ -196,14 +196,14 @@ idx=head("SKG News – "+L["title"],L["lead"],"",img=L["img"]["u"],url="https://
 </style>
 <main class="wrap">
 <section class="sl" id="politiki" aria-label="Κύρια θέματα">
-<div class="track" id="track">{"".join(f'<a class="slide" href="arthra/{a["slug"]}.html"><img src="{E(a["img"]["u"])}" alt="" {'loading="lazy"' if k else ''}><div class="cap"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p>{E(a["lead"])}</p><small>Φωτ.: {E(a["img"]["au"])} / Wikimedia Commons ({E(a["img"]["lic"])})</small></div></a>' for k,a in enumerate(A[:5]))}</div>
+<div class="track" id="track">{"".join(f'<a class="slide" href="/arthra/{a["slug"]}"><img src="{E(a["img"]["u"])}" alt="" {'loading="lazy"' if k else ''}><div class="cap"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p>{E(a["lead"])}</p><small>Φωτ.: {E(a["img"]["au"])} / Wikimedia Commons ({E(a["img"]["lic"])})</small></div></a>' for k,a in enumerate(A[:5]))}</div>
 <button class="arr l" id="sprev" aria-label="Προηγούμενο θέμα">‹</button><button class="arr r" id="snext" aria-label="Επόμενο θέμα">›</button>
 <div class="dots" id="dots">{"".join(f'<button aria-label="Θέμα {k+1}" data-i="{k}"></button>' for k in range(min(5,len(A))))}</div>
 </section>
 {POLL}
 <div class="cols">
 <div><h2 class="sec">Τελευταία νέα</h2><div id="feed">{feedhtml}</div></div>
-<aside><div class="sticky">{CAL}{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="arthra/{a["slug"]}.html">{E(a["title"])}</a></li>' for a in A[:4])}</ol>{ad("","box")}</div></aside>
+<aside><div class="sticky">{CAL}{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="/arthra/{a["slug"]}">{E(a["title"])}</a></li>' for a in A[:4])}</ol>{ad("","box")}</div></aside>
 </div>
 
 </main>
@@ -250,7 +250,7 @@ adp=head("Διαφήμιση | SKG News","Διαφημιστείτε στο SKG 
 <form action="https://formsubmit.co/vathiotistheo@gmail.com" method="POST">
 <input type="hidden" name="_subject" value="Νέο αίτημα διαφήμισης – SKG News">
 <input type="hidden" name="_template" value="table">
-<input type="hidden" name="_next" value="https://skgnews24.gr/efxaristoume.html">
+<input type="hidden" name="_next" value="https://skgnews24.gr/efxaristoume">
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 <label for="f-name">Ονοματεπώνυμο<input id="f-name" name="Ονοματεπώνυμο" required autocomplete="name"></label>
 <label for="f-biz">Επιχείρηση<input id="f-biz" name="Επιχείρηση" required autocomplete="organization"></label>
@@ -263,7 +263,7 @@ adp=head("Διαφήμιση | SKG News","Διαφημιστείτε στο SKG 
 </main>'''+footer("")
 open(f"{OUT}/diafimisi.html","w").write(adp)
 
-ty=head("Ευχαριστούμε | SKG News","Το αίτημά σας στάλθηκε.","")+header("")+'<main class="wrap" style="padding-block:48px;max-width:760px"><span class="kick">Διαφήμιση</span><h1 style="font-size:clamp(30px,4vw,44px)">Ευχαριστούμε! Λάβαμε το αίτημά σας.</h1><p style="font-size:18px;color:var(--soft)">Θα επικοινωνήσουμε μαζί σας σύντομα για τιμές και διαθεσιμότητα.</p><a href="index.html" style="display:inline-flex;margin-top:12px;background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:0 20px;min-height:44px;align-items:center">Πίσω στις ειδήσεις</a></main>'+footer("")
+ty=head("Ευχαριστούμε | SKG News","Το αίτημά σας στάλθηκε.","")+header("")+'<main class="wrap" style="padding-block:48px;max-width:760px"><span class="kick">Διαφήμιση</span><h1 style="font-size:clamp(30px,4vw,44px)">Ευχαριστούμε! Λάβαμε το αίτημά σας.</h1><p style="font-size:18px;color:var(--soft)">Θα επικοινωνήσουμε μαζί σας σύντομα για τιμές και διαθεσιμότητα.</p><a href="/" style="display:inline-flex;margin-top:12px;background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:0 20px;min-height:44px;align-items:center">Πίσω στις ειδήσεις</a></main>'+footer("")
 open(f"{OUT}/efxaristoume.html","w").write(ty)
 pp=head("Πολιτική απορρήτου | SKG News","Πολιτική απορρήτου και cookies του SKG News.","")+header("")+'''<style>.pp{max-width:760px;padding-block:32px}.pp h1{font-size:clamp(30px,4vw,44px);margin-bottom:18px}.pp h2{font-size:22px;margin:24px 0 8px}.pp p{font-size:17px;line-height:1.7}</style>
 <main class="wrap pp"><h1>Πολιτική απορρήτου</h1>
