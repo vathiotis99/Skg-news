@@ -132,9 +132,13 @@ ART_CSS='''<style>
 .art .body p{font-size:17px;line-height:1.7;margin:0 0 18px}
 .src{border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--soft)}
 .src a{color:var(--red);font-weight:700}
-.more{display:grid;gap:12px;margin-top:28px}
+.relh{display:inline-block;background:var(--red);color:#fff;font:800 20px/1 Literata,serif;padding:12px 18px;border-radius:8px;margin:36px 0 0}
+.more{display:grid;gap:10px;margin-top:16px}
 .hero{margin:24px 0 0}.hero img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:var(--ad)}.hero figcaption{font-size:13px;color:var(--soft);margin-top:8px}.hero a{text-decoration:underline}
-.more a{font:700 18px/1.3 Literata,serif;border-bottom:1px solid var(--line);padding-bottom:12px}
+.more a{display:block;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:12px 14px;background:rgba(127,127,127,.06)}
+.more a small{display:block;font:700 12px/1 Inter,system-ui,sans-serif;color:var(--red);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.more a span{display:block;font:700 17px/1.35 Literata,serif}
+.more a:hover span,.more a:active span{color:var(--red)}
 </style>'''
 for i,a in enumerate(A):
     others=([b for b in A if b is not a and b["cat"]==a["cat"]]+[b for b in A if b is not a and b["cat"]!=a["cat"]])[:4]
@@ -148,7 +152,7 @@ for i,a in enumerate(A):
 <article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>
 <figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: <a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})</figcaption></figure>
 <div class="body" style="margin-top:24px">{body}</div>
-<h2 class="sec" style="margin-top:32px">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}">{E(b["title"])}</a>' for b in others)}</div>
+<h2 class="relh">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}"><small>{E(b["cat"])} · {E(b["date"])}</small><span>{E(b["title"])}</span></a>' for b in others)}</div>
 </article>
 <aside><div class="sticky">{ad("../","box")}</div></aside>
 </div></main>
