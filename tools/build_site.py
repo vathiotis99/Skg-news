@@ -71,7 +71,7 @@ def head(title,desc,root,img=None,url=None,typ="website",extra=""):
 {FONTS}
 <link rel="stylesheet" href="/style.css?v=7">
 <meta name="robots" content="max-image-preview:large">
-<link rel="icon" href="/icon.png">{extra}
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="/icon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{extra}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TWN19HT6M9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-TWN19HT6M9");</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4588144281896748" crossorigin="anonymous"></script>
 </head>
