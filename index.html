@@ -20,9 +20,9 @@
 </div></header>
 <div class="wrap"><div class="adw"><small>Διαφήμιση</small><a class="ad" href="/diafimisi#forma"><div><strong>Διαφημιστείτε στο SKG News</strong><span>Banner και θέσεις ανάμεσα στα άρθρα για τοπικές επιχειρήσεις.</span></div><em>Δείτε τις θέσεις</em></a></div></div><style>
 .hz{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;margin-block:20px 28px}
-.hm{position:relative;display:block;border-radius:16px;overflow:hidden;min-height:440px;background:#111;color:#fff}
-.hm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hm .bx{position:absolute;left:clamp(14px,3vw,28px);right:clamp(14px,8vw,120px);bottom:clamp(14px,3vw,28px);background:linear-gradient(135deg,#d4231b,#9b1610);padding:clamp(16px,2.4vw,26px);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hm{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#111;color:#fff}
+.hm img{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;object-position:center 25%}
+.hm .bx{position:relative;margin:-36px clamp(14px,3vw,28px) clamp(14px,3vw,28px);background:linear-gradient(135deg,#d4231b,#9b1610);padding:clamp(16px,2.4vw,26px);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .hm .bx span{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
 .hm .bx h1{font-size:clamp(24px,3vw,38px);margin:6px 0 0;color:#fff}
 .hm .bx p{margin:10px 0 0;font-size:15px;opacity:.92;max-width:62ch}
@@ -34,8 +34,8 @@
 .hs span{background:var(--red);font-size:12px;font-weight:800;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em}
 .hs h2{font-size:clamp(18px,1.6vw,22px);margin:8px 0 0;color:#fff}
 .hm:hover h1,.hs a:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-@media(max-width:860px){.hz{grid-template-columns:minmax(0,1fr)}.hm{min-height:420px}.hs{grid-template-columns:1fr 1fr;grid-template-rows:auto}}
-@media(max-width:560px){.hs{grid-template-columns:minmax(0,1fr)}.hm .bx{right:14px}.hm .bx p{display:none}}
+@media(max-width:860px){.hz{grid-template-columns:minmax(0,1fr)}.hs{grid-template-columns:1fr 1fr;grid-template-rows:auto}}
+@media(max-width:560px){.hs{grid-template-columns:minmax(0,1fr)}.hm .bx{margin-inline:12px}.hm .bx p{display:none}}
 .band{display:grid;grid-template-columns:320px minmax(0,1fr);gap:clamp(20px,3vw,36px);border-top:1px solid var(--line);padding-top:24px;margin-bottom:28px}
 @media(max-width:860px){.band{grid-template-columns:minmax(0,1fr)}}
 .tabs{display:flex;gap:6px;margin-bottom:6px}
