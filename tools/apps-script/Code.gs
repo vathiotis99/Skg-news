@@ -56,6 +56,8 @@ function top_() {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'hit') return hit_(String(p.s || ''));
+  if (p.action === 'subscribe') return subscribe_(p);
+  if (p.action === 'unsub') return unsub_(p);
   if (p.action === 'top') return top_();
   if (p.action !== 'vote') return out_(results_());
   var email = String(p.email || '').trim().toLowerCase();
@@ -77,3 +79,77 @@ function doGet(e) {
 
 // Τρέξτε αυτή μία φορά από τον editor για να δημιουργηθεί το Sheet και να δοθούν οι άδειες.
 function setup() { results_(); Logger.log(SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')).getUrl()); }
+
+
+// ---- Newsletter SKG News ----
+var SITE = 'https://skgnews24.gr';
+function subs_() { return sheet_('Newsletter', ['Ώρα', 'Email', 'Κωδικός', 'Κατάσταση']); }
+function token_(email) { return hash_('nl:' + email).slice(0, 16); }
+function subscribe_(p) {
+  var email = String(p.email || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) return out_({ error: 'email' });
+  if (p.consent !== '1') return out_({ error: 'consent' });
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = subs_(), data = sh.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][1] === email) {
+        if (data[i][3] === 'ενεργό') return out_({ ok: true, already: true });
+        sh.getRange(i + 1, 4).setValue('ενεργό'); welcome_(email); return out_({ ok: true });
+      }
+    }
+    sh.appendRow([new Date(), email, token_(email), 'ενεργό']);
+  } finally { lock.releaseLock(); }
+  welcome_(email);
+  return out_({ ok: true });
+}
+function unsubLink_(email) { return ScriptApp.getService().getUrl() + '?action=unsub&e=' + encodeURIComponent(email) + '&t=' + token_(email); }
+function unsub_(p) {
+  var email = String(p.e || '').trim().toLowerCase(), ok = false;
+  if (email && p.t === token_(email)) {
+    var sh = subs_(), data = sh.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) if (data[i][1] === email) { sh.getRange(i + 1, 4).setValue('διαγραφή'); ok = true; }
+  }
+  return HtmlService.createHtmlOutput('<div style="font-family:sans-serif;max-width:480px;margin:60px auto;text-align:center"><h2 style="color:#d4231b">SKG News</h2><p>' +
+    (ok ? 'Η διεύθυνσή σας αφαιρέθηκε από το newsletter. Δεν θα λάβετε άλλα email.' : 'Ο σύνδεσμος δεν είναι έγκυρος.') + '</p><p><a href="' + SITE + '">Επιστροφή στο SKG News</a></p></div>').setTitle('SKG News – Newsletter');
+}
+function shell_(inner, email) {
+  return '<div style="background:#f4f4f5;padding:24px 0;font-family:Arial,sans-serif"><div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden">' +
+    '<div style="background:#d4231b;color:#fff;padding:18px 24px;font-size:26px;font-weight:800">SKG News</div><div style="padding:20px 24px">' + inner + '</div>' +
+    '<div style="padding:16px 24px;font-size:12px;color:#777;border-top:1px solid #eee">Λαμβάνετε αυτό το email επειδή γραφτήκατε στο newsletter του <a href="' + SITE + '">skgnews24.gr</a>. ' +
+    '<a href="' + unsubLink_(email) + '">Διαγραφή από τη λίστα</a></div></div></div>';
+}
+function welcome_(email) {
+  try {
+    MailApp.sendEmail({ to: email, name: 'SKG News', subject: 'Καλώς ήρθατε στο newsletter του SKG News',
+      htmlBody: shell_('<h2 style="margin:0 0 10px">Ευχαριστούμε για την εγγραφή!</h2><p>Κάθε πρωί θα λαμβάνετε τις σημαντικότερες ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα.</p><p><a href="' + SITE + '" style="background:#d4231b;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700">Διαβάστε τις ειδήσεις</a></p>', email) });
+  } catch (e) {}
+}
+// Καθημερινή αποστολή με τα άρθρα των τελευταίων 24 ωρών.
+function dailyNewsletter() {
+  var arts = JSON.parse(UrlFetchApp.fetch(SITE + '/data/articles.json?' + Date.now()).getContentText());
+  var since = Date.now() - 24 * 3600 * 1000;
+  arts = arts.filter(function (a) { return a.pub && new Date(a.pub).getTime() >= since; })
+             .sort(function (a, b) { return new Date(b.pub) - new Date(a.pub); }).slice(0, 10);
+  if (!arts.length) return;
+  var items = arts.map(function (a, i) {
+    var u = SITE + '/arthra/' + a.slug;
+    return (i === 0 ? '<a href="' + u + '"><img src="' + a.img.u + '" style="width:100%;border-radius:10px;display:block" alt=""></a>' : '') +
+      '<div style="padding:14px 0;border-bottom:1px solid #eee"><div style="color:#d4231b;font-size:12px;font-weight:700;text-transform:uppercase">' + a.cat + '</div>' +
+      '<a href="' + u + '" style="color:#111;text-decoration:none;font-size:' + (i === 0 ? 22 : 17) + 'px;font-weight:700;line-height:1.3">' + a.title + '</a>' +
+      (i < 3 ? '<p style="margin:6px 0 0;color:#555;font-size:14px">' + a.lead + '</p>' : '') + '</div>';
+  }).join('');
+  var subject = 'SKG News: ' + arts[0].title;
+  var rows = subs_().getDataRange().getValues(), sent = 0;
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][3] !== 'ενεργό') continue;
+    if (MailApp.getRemainingDailyQuota() < 1) break;
+    try { MailApp.sendEmail({ to: rows[i][1], name: 'SKG News', subject: subject, htmlBody: shell_('<h2 style="margin:0 0 6px">Οι ειδήσεις της ημέρας</h2>' + items, rows[i][1]) }); sent++; } catch (e) {}
+  }
+  Logger.log('Στάλθηκαν: ' + sent);
+}
+// Τρέξτε μία φορά από τον editor: στήνει την καθημερινή αποστολή στις 8:00 (ώρα Ελλάδας).
+function setupNewsletter() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyNewsletter') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('dailyNewsletter').timeBased().atHour(8).everyDays(1).inTimezone('Europe/Athens').create();
+}
