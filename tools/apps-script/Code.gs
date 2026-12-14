@@ -27,8 +27,36 @@ function results_() {
 function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
+// ---- Προβολές άρθρων (για το κεντρικό θέμα της αρχικής) ----
+function hit_(slug) {
+  if (!/^[a-z0-9-]{3,120}$/.test(slug)) return out_({ error: 'slug' });
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = sheet_('Views', ['Ώρα', 'Άρθρο']);
+    sh.appendRow([new Date(), slug]);
+    if (sh.getLastRow() > 6000) sh.deleteRows(2, 2000); // κρατάμε μόνο τις πρόσφατες
+  } finally { lock.releaseLock(); }
+  return out_({ ok: true });
+}
+function top_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('top');
+  if (c) return ContentService.createTextOutput(c).setMimeType(ContentService.MimeType.JSON);
+  var sh = sheet_('Views', ['Ώρα', 'Άρθρο']), last = sh.getLastRow(), counts = {};
+  if (last > 1) {
+    var start = Math.max(2, last - 4000), rows = sh.getRange(start, 1, last - start + 1, 2).getValues();
+    var since = Date.now() - 3600 * 1000;
+    rows.forEach(function (r) { if (r[0] instanceof Date && r[0].getTime() >= since) counts[r[1]] = (counts[r[1]] || 0) + 1; });
+  }
+  var best = '', n = 0; for (var k in counts) if (counts[k] > n) { best = k; n = counts[k]; }
+  var json = JSON.stringify({ top: best, views: n });
+  cache.put('top', json, 60);
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.action === 'hit') return hit_(String(p.s || ''));
+  if (p.action === 'top') return top_();
   if (p.action !== 'vote') return out_(results_());
   var email = String(p.email || '').trim().toLowerCase();
   var choice = String(p.choice || '');

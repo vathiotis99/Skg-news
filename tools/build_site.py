@@ -2,7 +2,7 @@ import json, html, os, shutil
 import pathlib
 OUT=str(pathlib.Path(__file__).resolve().parent.parent)
 A=json.load(open(f"{OUT}/data/articles.json"))
-A.sort(key=lambda a:(a["date_iso"],a.get("order",0)),reverse=True)
+A.sort(key=lambda a:(a.get("pub") or a["date_iso"]+"T00:30:00+02:00",a.get("order",0)),reverse=True)  # πιο πρόσφατα πρώτα (ώρα δημοσίευσης)
 CATID={"Πολιτική":"politiki","Θεσσαλονίκη":"thessaloniki","Αθήνα":"athina","Επαρχία":"eparxia","Κοινωνία":"koinonia","Οικονομία":"oikonomia","Καιρός":"kairos","Ομογένεια":"omogeneia","Διεθνή":"diethni"}
 E=html.escape
 CSS=r""":root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#5b5f66,#a7abb2);--line:light-dark(#e3e3e3,#2a2c30);--red:#d4231b;--ad:light-dark(#f3f3f1,#1c1d20)}
@@ -141,6 +141,8 @@ ART_CSS='''<style>
 .more a:hover span,.more a:active span{color:var(--red)}
 </style>'''
 import re as _re
+try: _EP=json.load(open(f"{OUT}/data/poll.json")).get("endpoint","")
+except Exception: _EP=""
 def _video(a):
     v=a.get("video")
     if not v: return ""
@@ -167,7 +169,8 @@ for i,a in enumerate(A):
 </article>
 <aside><div class="sticky">{ad("../","box")}</div></aside>
 </div></main>
-'''+footer("../")
+<script>try{{fetch(__EP__+"?action=hit&s={a['slug']}",{{mode:"no-cors",keepalive:true}})}}catch(e){{}}</script>
+'''.replace("__EP__",json.dumps(_EP))+footer("../")
     open(f"{OUT}/arthra/{a['slug']}.html","w").write(page)
 
 # ---- index

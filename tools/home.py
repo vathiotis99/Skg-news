@@ -86,7 +86,21 @@ def build_home(A, E, head, header, footer, ad, POLL, CAL, CATID):
         if c in ("Αθήνα", "Ομογένεια"):
             secs += ad("")
 
-    js = '''<script>{const t=[...document.querySelectorAll('.tabs [role=tab]')];t.forEach(b=>b.onclick=()=>{t.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).hidden=!on})})}</script>'''
+    import json as _j
+    try: _ep = _j.load(open(__import__("os").path.join(__import__("os").path.dirname(__file__), "..", "data", "poll.json"))).get("endpoint", "")
+    except Exception: _ep = ""
+    _mini = [{"s": a["slug"], "c": a["cat"], "t": a["title"], "l": a["lead"], "i": a["img"]["u"], "a": a["img"]["cap"],
+              "f": (f'Φωτ.: {a["img"]["au"]} / Wikimedia Commons ({a["img"]["lic"]})' if a["img"].get("src") else f'Φωτ.: {a["img"]["au"]}')} for a in A[:40]]
+    topjs = ("<script>{const EP=" + _j.dumps(_ep) + ",AR=" + _j.dumps(_mini, ensure_ascii=False).replace("</", "<\\/") + r""";
+if(EP)fetch(EP+"?action=top").then(r=>r.json()).then(d=>{
+ const i=AR.findIndex(a=>a.s===d.top); if(i<1||!d.views)return;
+ const T=AR[i],h=document.querySelector('.hm');if(!h)return;
+ h.href="/arthra/"+T.s;const im=h.querySelector('img');im.src=T.i;im.alt=T.a;h.querySelector('small').textContent=T.f;
+ h.querySelector('.bx span').textContent=T.c+" · Δημοφιλέστερο της ώρας";h.querySelector('h1').textContent=T.t;h.querySelector('.bx p').textContent=T.l;
+ const rest=AR.filter(a=>a.s!==T.s);
+ document.querySelectorAll('.hs a').forEach((x,k)=>{const R=rest[k];if(!R)return;x.href="/arthra/"+R.s;x.querySelector('img').src=R.i;x.querySelector('span').textContent=R.c;x.querySelector('h2').textContent=R.t});
+}).catch(()=>{})}</script>""")
+    js = topjs + '''<script>{const t=[...document.querySelectorAll('.tabs [role=tab]')];t.forEach(b=>b.onclick=()=>{t.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).hidden=!on})})}</script>'''
 
     return (head("SKG News – " + L["title"], L["lead"], "", img=L["img"]["u"], url="https://skgnews24.gr/") + header("")
             + '<div class="wrap">' + ad("") + '</div>' + CSS
