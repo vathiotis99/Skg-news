@@ -18,12 +18,24 @@
   ],
   "src": [],
   "img": {
-   "u": "https://skgnews24.gr/img/myke-mens-grooming-vitrina.jpg",
+   "u": "https://skgnews24.gr/img/myke-barber-vitrina-v2.jpg",
    "cap": "Η βιτρίνα του MyKE men's grooming",
    "au": "Αρχείο SKG News",
    "lic": "",
    "src": ""
-  }
+  },
+  "gallery": [
+   {
+    "u": "/img/myke-barber-exterior-v2.jpg",
+    "cap": "Η είσοδος του MyKE men's grooming",
+    "pos": 2
+   },
+   {
+    "u": "/img/myke-barber-eswteriko-v2.jpg",
+    "cap": "Το εσωτερικό του barber shop",
+    "pos": 3
+   }
+  ]
  },
  {
   "slug": "predator-kampagiannis-areios-pagos-empistosyni-arxeiothetiseis",

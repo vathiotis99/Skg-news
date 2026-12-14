@@ -158,7 +158,11 @@ for i,a in enumerate(A):
     _extra=f'<meta property="article:published_time" content="{_pub}"><meta property="article:section" content="{E(a["cat"])}"><script type="application/ld+json">{json.dumps(_ld,ensure_ascii=False).replace("</","<\\/")}</script>'
     _mv=a.get("mvideo"); _mpos=(_mv.get("pos",len(a["body"])//2)-1) if _mv else -1
     _mhtml=(f'<figure class="hero vid"><video controls playsinline preload="metadata" poster="{E(_mv.get("poster",""))}" style="width:100%;max-width:420px;aspect-ratio:9/16;border-radius:12px;display:block;margin:0 auto;background:#000"><source src="{E(_mv["file"])}" type="video/mp4"></video><figcaption style="text-align:center">{E(_mv.get("cap",""))}</figcaption></figure>') if _mv else ""
-    body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 else "")+(_mhtml if j==_mpos else "") for j,p in enumerate(a["body"]))
+    _gal={}
+    for g in a.get("gallery",[]):  # έξτρα φωτογραφίες μέσα στο κείμενο: {"u","cap","pos"}
+        _gal.setdefault(g.get("pos",1)-1,"")
+        _gal[g.get("pos",1)-1]+=f'<figure class="hero"><img src="{E(g["u"])}" alt="{E(g.get("cap",""))}" loading="lazy" style="aspect-ratio:auto;max-height:820px;object-fit:contain;background:transparent"><figcaption>{E(g.get("cap",""))}</figcaption></figure>'
+    body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 else "")+(_mhtml if j==_mpos else "")+_gal.get(j,"") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
     page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra)+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
