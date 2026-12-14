@@ -140,6 +140,15 @@ ART_CSS='''<style>
 .more a span{display:block;font:700 17px/1.35 Literata,serif}
 .more a:hover span,.more a:active span{color:var(--red)}
 </style>'''
+import re as _re
+def _video(a):
+    v=a.get("video")
+    if not v: return ""
+    m=_re.search(r"instagram\.com/(?:[\w.]+/)?(reel|p)/([\w-]+)",v.get("u",""))
+    if not m: return ""
+    emb=f"https://www.instagram.com/{m.group(1)}/{m.group(2)}/embed/"
+    cap=f'<figcaption>{E(v.get("cap",""))} · <a href="https://www.instagram.com/{m.group(1)}/{m.group(2)}/" rel="noopener" target="_blank">Δείτε το στο Instagram</a></figcaption>'
+    return f'<figure class="hero vid"><iframe src="{emb}" title="{E(v.get("cap","Βίντεο"))}" loading="lazy" allowfullscreen scrolling="no" style="width:100%;max-width:540px;height:760px;border:0;border-radius:12px;display:block;margin:0 auto;background:#fff"></iframe>{cap}</figure>'
 for i,a in enumerate(A):
     others=([b for b in A if b is not a and b["cat"]==a["cat"]]+[b for b in A if b is not a and b["cat"]!=a["cat"]])[:4]
     _pub=a.get("pub") or a["date_iso"]+"T00:30:00+02:00"
@@ -150,7 +159,7 @@ for i,a in enumerate(A):
     page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra)+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
 <article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>
-<figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: <a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})</figcaption></figure>
+{_video(a)}<figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: <a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})</figcaption></figure>
 <div class="body" style="margin-top:24px">{body}</div>
 <h2 class="relh">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}"><small>{E(b["cat"])} · {E(b["date"])}</small><span>{E(b["title"])}</span></a>' for b in others)}</div>
 </article>
