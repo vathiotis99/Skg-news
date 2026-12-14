@@ -1,5 +1,41 @@
 [
  {
+  "slug": "dimoskopisi-gpo-star-dekemvrios-nd-elas-pasok-elliniki-lysi",
+  "cat": "Πολιτική",
+  "date": "14 Δεκεμβρίου 2026",
+  "date_iso": "2026-12-14",
+  "order": 69,
+  "pub": "2026-12-14T17:50:00+02:00",
+  "title": "Δημοσκόπηση GPO: Προβάδισμα 11,5 μονάδων για τη ΝΔ – Πολυκομματικός ο νέος χάρτης, στο 2% ο ΣΥΡΙΖΑ",
+  "lead": "Στο 27,1% η ΝΔ στην εκτίμηση ψήφου, δεύτερη η ΕΛΑΣ με 15,6% και τρίτο το ΠΑΣΟΚ με 13,1%. Ακολουθούν Ελληνική Λύση και ΚΚΕ, ενώ το παλιό δίπολο ΝΔ – ΣΥΡΙΖΑ δεν υπάρχει πια.",
+  "body": [
+   "Προβάδισμα 11,5 μονάδων για τη Νέα Δημοκρατία καταγράφει η νέα δημοσκόπηση της GPO για το Star. Στην εκτίμηση ψήφου επί των εγκύρων η ΝΔ συγκεντρώνει 27,1%, ενώ στην πρόθεση ψήφου βρίσκεται στο 24%, με απώλειες 1,8 μονάδων σε σχέση με τη μέτρηση του Σεπτεμβρίου.",
+   "Τη δεύτερη θέση κατέχει η ΕΛΑΣ του Αλέξη Τσίπρα με 15,6% στην εκτίμηση (13,8% στην πρόθεση), και ακολουθεί το ΠΑΣΟΚ με 13,1% (11,6%). Στην τέταρτη θέση βρίσκεται η Ελληνική Λύση με 8,4% (7,4%) και στην πέμπτη το ΚΚΕ με 8,1% (7,2%). Η Πλεύση Ελευθερίας καταγράφει 6%.",
+   "Πάνω από το όριο του 3% βρίσκονται επίσης η Φωνή Λογικής με 4,1%, η ΕΛΠΙΔΑ με 3,8% και η Συμμαχία Ελλήνων με 3,3%, εικόνα που παραπέμπει σε Βουλή με εννέα κόμματα. Κάτω από το όριο βρίσκονται το ΜέΡΑ25 με 2,7%, η ΝΙΚΗ με 2,3%, ο ΣΥΡΙΖΑ με 2% και οι Δημοκράτες του Στέφανου Κασσελάκη με 1,4%.",
+   "Τα ευρήματα επιβεβαιώνουν ότι το δικομματικό δίπολο ΝΔ – ΣΥΡΙΖΑ των προηγούμενων ετών έχει δώσει τη θέση του σε έναν κατακερματισμένο πολιτικό χάρτη, με την ΕΛΑΣ να διεκδικεί πλέον τον ρόλο της αξιωματικής αντιπολίτευσης και τον ΣΥΡΙΖΑ να κινείται σε χαμηλά ποσοστά.",
+   "Την ίδια εικόνα, με τη ΝΔ πρώτη και την ΕΛΑΣ δεύτερη, δίνουν και άλλες πρόσφατες μετρήσεις, όπως της MRB για το Real.gr και της Interview. Σύμφωνα με τη GPO, η ακρίβεια παραμένει το σημαντικότερο πρόβλημα για τους πολίτες."
+  ],
+  "src": [
+   [
+    "ΣΚΑΪ – Δημοσκόπηση GPO",
+    "https://www.skai.gr/news/politics/dimoskopisi-gpo-dekemvrios-2026"
+   ]
+  ],
+  "img": {
+   "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/The_Hellenic_Parliament_and_Syntagma_Square_on_May_24%2C_2019.jpg/1280px-The_Hellenic_Parliament_and_Syntagma_Square_on_May_24%2C_2019.jpg",
+   "cap": "Το κτίριο της Βουλής στην πλατεία Συντάγματος",
+   "au": "George E. Koronaios",
+   "lic": "CC BY-SA 4.0",
+   "src": "https://commons.wikimedia.org/wiki/File:The_Hellenic_Parliament_and_Syntagma_Square_on_May_24,_2019.jpg"
+  },
+  "mvideo": {
+   "file": "/video/dimoskopisi-gpo-reel.mp4",
+   "poster": "/img/dimoskopisi-gpo-reel-poster.jpg",
+   "pos": 2,
+   "cap": "Βίντεο SKG News: Η δημοσκόπηση της GPO σε ένα λεπτό"
+  }
+ },
+ {
   "slug": "kasselakis-patra-dytiki-axaia-periodeia-panepistimio-grafeia",
   "cat": "Πολιτική",
   "date": "14 Δεκεμβρίου 2026",
@@ -253,7 +289,13 @@
   },
   "date": "14 Δεκεμβρίου 2026",
   "date_iso": "2026-12-14",
-  "src": []
+  "src": [],
+  "mvideo": {
+   "file": "/video/nevrokopi-krio-reel.mp4",
+   "poster": "/img/nevrokopi-krio-reel-poster.jpg",
+   "pos": 2,
+   "cap": "Βίντεο SKG News: Στους -16 βαθμούς το Νευροκόπι"
+  }
  },
  {
   "slug": "kairos-kataigides-triti-boriades",
@@ -1431,6 +1473,12 @@
    "au": "George E. Koronaios",
    "lic": "CC BY-SA 4.0",
    "src": "https://commons.wikimedia.org/wiki/File:The_Hellenic_Parliament_and_Syntagma_Square_on_May_24,_2019.jpg"
+  },
+  "mvideo": {
+   "file": "/video/proores-ekloges-reel.mp4",
+   "poster": "/img/proores-ekloges-reel-poster.jpg",
+   "pos": 2,
+   "cap": "Βίντεο SKG News: Τα σενάρια για πρόωρες εκλογές"
   }
  },
  {
@@ -1873,10 +1921,10 @@
    "src": "https://commons.wikimedia.org/wiki/File:Howe,_Oklahoma.jpg"
   },
   "mvideo": {
-   "file": "/video/howe-oklahoma-astynomia-foni.mp4",
-   "poster": "/img/howe-oklahoma-foni-poster.jpg",
+   "file": "/video/howe-oklahoma-reel-arxeio.mp4",
+   "poster": "/img/howe-oklahoma-reel-arxeio-poster.jpg",
    "pos": 3,
-   "cap": "Βίντεο SKG News: Τι συνέβη στο Howe της Οκλαχόμα"
+   "cap": "Βίντεο SKG News: Τι συνέβη στο Howe της Οκλαχόμα (φωτογραφίες αρχείου)"
   }
  }
 ]
