@@ -150,6 +150,24 @@ ART_CSS='''<style>
 .more a:hover span,.more a:active span{color:var(--red)}
 </style>'''
 import re as _re
+def _share(a,bottom=False):
+    u=f"https://skgnews24.gr/arthra/{a['slug']}"; q=__import__("urllib.parse").parse.quote
+    fb=f"https://www.facebook.com/sharer/sharer.php?u={q(u,safe='')}"
+    x=f"https://twitter.com/intent/tweet?url={q(u,safe='')}&text={q(a['title'],safe='')}"
+    ico_fb='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14 8V6.5c0-.7.3-1.5 1.5-1.5H17V2h-2.6C11.6 2 11 4 11 5.7V8H9v3h2v11h3V11h2.6l.4-3z"/></svg>'
+    ico_x='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.3-7-6.1 7H1.4l7.9-9L1 2h7l4.8 6.4L18.2 2zm-1.2 18h1.9L7 4H5z"/></svg>'
+    ico_ln='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>'
+    lab='<span class="shl">Κοινοποίηση:</span>' if bottom else ''
+    return (f'<div class="shr{" shb" if bottom else ""}">{lab}<a class="sh s-fb" href="{E(fb)}" target="_blank" rel="noopener" aria-label="Κοινοποίηση στο Facebook">{ico_fb}<span>Facebook</span></a>'
+            f'<a class="sh s-x" href="{E(x)}" target="_blank" rel="noopener" aria-label="Κοινοποίηση στο X">{ico_x}<span>X</span></a>'
+            f'<button type="button" class="sh s-cp" data-u="{E(u)}" aria-label="Αντιγραφή συνδέσμου">{ico_ln}<span>Αντιγραφή συνδέσμου</span></button></div>')
+SHARE_CSS='''<style>.shr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.shb{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}.shl{font-weight:700;margin-right:4px}
+.sh{width:auto;height:auto;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;font:700 14px Inter,sans-serif;border:0;cursor:pointer;color:#fff;text-decoration:none}
+.sh.s-fb{background:#1877f2}.sh.s-x{background:#000;border:1px solid #444}.sh.s-cp{background:var(--bg);color:var(--ink);border:1px solid var(--line)}.sh:hover{filter:brightness(1.1)}.sh.ok{background:#16a34a;color:#fff;border-color:#16a34a}</style>
+<script>document.addEventListener('click',e=>{const b=e.target.closest('.sh.s-cp');if(!b)return;const u=b.dataset.u,s=b.querySelector('span'),t=s.textContent;
+const done=()=>{b.classList.add('ok');s.textContent='Αντιγράφηκε!';setTimeout(()=>{b.classList.remove('ok');s.textContent=t},2000)};
+(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(done).catch(()=>{const i=document.createElement('input');i.value=u;document.body.appendChild(i);i.select();try{document.execCommand('copy');done()}catch(x){}i.remove()})});</script>'''
+
 try: _EP=json.load(open(f"{OUT}/data/poll.json")).get("endpoint","")
 except Exception: _EP=""
 def _video(a):
@@ -173,11 +191,11 @@ for i,a in enumerate(A):
         _gal[g.get("pos",1)-1]+=f'<figure class="hero"><img src="{E(g["u"])}" alt="{E(g.get("cap",""))}" loading="lazy" style="aspect-ratio:auto;max-height:820px;object-fit:contain;background:transparent"><figcaption>{E(g.get("cap",""))}</figcaption></figure>'
     body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 else "")+(_mhtml if j==_mpos else "")+_gal.get(j,"") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
-    page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra)+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+f'''
+    page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra)+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+SHARE_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
-<article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>
+<article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>{_share(a)}
 {_video(a)}<figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: {(f'<a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})' if a["img"].get("src") else E(a["img"]["au"]))}</figcaption></figure>
-<div class="body" style="margin-top:24px">{body}</div>
+<div class="body" style="margin-top:24px">{body}</div>{_share(a,True)}
 <h2 class="relh">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}"><small>{E(b["cat"])} · {E(b["date"])}</small><span>{E(b["title"])}</span></a>' for b in others)}</div>
 </article>
 <aside><div class="sticky">{ad("../","box")}</div></aside>
