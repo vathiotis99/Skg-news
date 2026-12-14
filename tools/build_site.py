@@ -79,7 +79,7 @@ def head(title,desc,root,img=None,url=None,typ="website",extra=""):
 '''
 def header(root):
     return f'''<header class="top"><div class="wrap">
-<div class="bar"><span style="display:flex;align-items:center;gap:12px"><a class="logo" href="/">SKG <b>News</b></a><a class="fb" href="https://www.facebook.com/profile.php?id=202072744076043" target="_blank" rel="noopener" aria-label="Το SKG News στο Facebook" title="Ακολουθήστε μας στο Facebook"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19.5v-6.1h2.1l.3-2.4h-2.4V9.5c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.1 1.1-3.1 3.2V11H8.8v2.4h2.1v6.1z" fill="#fff"/></svg></a></span><span class="date" id="today"></span></div>
+<div class="bar"><span style="display:flex;align-items:center;gap:12px"><a class="logo" href="/">SKG <b>News</b></a><a class="fb" href="https://www.facebook.com/skgnews24.gr" target="_blank" rel="noopener" aria-label="Το SKG News στο Facebook" title="Ακολουθήστε μας στο Facebook"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19.5v-6.1h2.1l.3-2.4h-2.4V9.5c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.1 1.1-3.1 3.2V11H8.8v2.4h2.1v6.1z" fill="#fff"/></svg></a></span><span class="date" id="today"></span></div>
 <nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/omogeneia">Ομογένεια</a><a href="/diethni">Διεθνή</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
 </div></header>
 '''
@@ -90,7 +90,7 @@ def ad(root,kind="wide"):
 def footer(root):
     return f'''<footer><div class="wrap">
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
-<div class="fl"><a href="/politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="https://www.facebook.com/profile.php?id=202072744076043" target="_blank" rel="noopener">Facebook</a><a href="/sxetika">Ποιοι είμαστε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
+<div class="fl"><a href="/politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="https://www.facebook.com/skgnews24.gr" target="_blank" rel="noopener">Facebook</a><a href="/sxetika">Ποιοι είμαστε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
 </div></footer>
 <script>
 {{try{{const n=document.querySelector('nav[aria-label="Κατηγορίες"]');if(n){{let p=location.pathname.replace(/\\.html$/,'').replace(/\\/$/,'');
@@ -143,7 +143,7 @@ ART_CSS='''<style>
 for i,a in enumerate(A):
     others=([b for b in A if b is not a and b["cat"]==a["cat"]]+[b for b in A if b is not a and b["cat"]!=a["cat"]])[:4]
     _pub=a.get("pub") or a["date_iso"]+"T00:30:00+02:00"
-    _ld={"@context":"https://schema.org","@type":"NewsArticle","headline":a["title"][:110],"description":a["lead"],"image":[a["img"]["u"]],"datePublished":_pub,"dateModified":_pub,"articleSection":a["cat"],"inLanguage":"el","mainEntityOfPage":f"https://skgnews24.gr/arthra/{a['slug']}","author":{"@type":"Organization","name":"Σύνταξη SKG News","url":"https://skgnews24.gr/sxetika"},"publisher":{"@type":"NewsMediaOrganization","name":"SKG News","url":"https://skgnews24.gr/","sameAs":["https://www.facebook.com/profile.php?id=202072744076043"],"logo":{"@type":"ImageObject","url":"https://skgnews24.gr/logo.png","width":600,"height":60}}}
+    _ld={"@context":"https://schema.org","@type":"NewsArticle","headline":a["title"][:110],"description":a["lead"],"image":[a["img"]["u"]],"datePublished":_pub,"dateModified":_pub,"articleSection":a["cat"],"inLanguage":"el","mainEntityOfPage":f"https://skgnews24.gr/arthra/{a['slug']}","author":{"@type":"Organization","name":"Σύνταξη SKG News","url":"https://skgnews24.gr/sxetika"},"publisher":{"@type":"NewsMediaOrganization","name":"SKG News","url":"https://skgnews24.gr/","sameAs":["https://www.facebook.com/skgnews24.gr"],"logo":{"@type":"ImageObject","url":"https://skgnews24.gr/logo.png","width":600,"height":60}}}
     _extra=f'<meta property="article:published_time" content="{_pub}"><meta property="article:section" content="{E(a["cat"])}"><script type="application/ld+json">{json.dumps(_ld,ensure_ascii=False).replace("</","<\\/")}</script>'
     body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 else "") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
