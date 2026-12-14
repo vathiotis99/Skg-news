@@ -32,6 +32,12 @@
    "au": "Αρχείο SKG News",
    "lic": "",
    "src": ""
+  },
+  "mvideo": {
+   "file": "/video/attikon-rantza-reel.mp4",
+   "poster": "/img/attikon-rantza-reel-poster.jpg",
+   "pos": 2,
+   "cap": "Βίντεο SKG News: Το «Αττικόν» και τα ράντζα"
   }
  },
  {
