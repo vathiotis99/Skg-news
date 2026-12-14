@@ -53,7 +53,7 @@ CSS = """<style>
 def build_home(A, E, head, header, footer, ad, POLL, CAL, CATID):
     u = lambda a: f"/arthra/{a['slug']}"
     L, S = A[0], A[1:3]
-    cred = lambda a: f'Φωτ.: {E(a["img"]["au"])} / Wikimedia Commons ({E(a["img"]["lic"])})'
+    cred = lambda a: f'Φωτ.: {E(a["img"]["au"])} / Wikimedia Commons ({E(a["img"]["lic"])})' if a["img"].get("src") else f'Φωτ.: {E(a["img"]["au"])}'
 
     hero = f'''<section class="hz" aria-label="Κύρια θέματα">
 <a class="hm" href="{u(L)}"><img src="{E(L["img"]["u"])}" alt="{E(L["img"]["cap"])}"><small>{cred(L)}</small>
