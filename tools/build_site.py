@@ -2,6 +2,20 @@ import json, html, os, shutil
 import pathlib
 OUT=str(pathlib.Path(__file__).resolve().parent.parent)
 A=json.load(open(f"{OUT}/data/articles.json"))
+# Έλεγχος φωτογραφιών Wikimedia: η μικρογραφία πρέπει να έχει τη μορφή
+# .../commons/thumb/<x>/<xy>/<Αρχείο>/<πλάτος>px-<Αρχείο> (με το όνομα αρχείου ΚΑΙ ως φάκελο),
+# αλλιώς η εικόνα δεν φορτώνει. Σταματάμε το build αν βρεθεί λάθος.
+import re as _re, sys as _sys
+_bad=[]
+for _a in A:
+    _u=_a.get("img",{}).get("u","")
+    if "wikimedia.org" in _u and "/thumb/" in _u:
+        _m=_re.search(r"/commons/thumb/[0-9a-f]/[0-9a-f]{2}/([^/]+)/(?:lossy-)?(?:page\d+-)?\d+px-([^/?]+)$",_u)
+        if not _m or not (_m.group(2)==_m.group(1) or _m.group(2).startswith(_m.group(1))):
+            _bad.append((_a["slug"],_u))
+if _bad:
+    for _s,_u in _bad: print("ΛΑΘΟΣ URL ΦΩΤΟΓΡΑΦΙΑΣ:",_s,_u,file=_sys.stderr)
+    _sys.exit(1)
 A.sort(key=lambda a:(a.get("pub") or a["date_iso"]+"T00:30:00+02:00",a.get("order",0)),reverse=True)  # πιο πρόσφατα πρώτα (ώρα δημοσίευσης)
 CATID={"Πολιτική":"politiki","Θεσσαλονίκη":"thessaloniki","Αθήνα":"athina","Επαρχία":"eparxia","Κοινωνία":"koinonia","Οικονομία":"oikonomia","Καιρός":"kairos","Ομογένεια":"omogeneia","Διεθνή":"diethni"}
 E=html.escape
