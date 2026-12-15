@@ -83,7 +83,21 @@ def header(root):
 <nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/omogeneia">Ομογένεια</a><a href="/diethni">Διεθνή</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
 </div></header>
 '''
+import datetime as _dt
+try: _CMP=json.load(open(f"{OUT}/data/campaign.json"))
+except Exception: _CMP=None
+def _cmp_on():
+    if not _CMP: return False
+    n=_dt.datetime.now(_dt.timezone.utc)
+    return _dt.datetime.fromisoformat(_CMP["start"])<=n<=_dt.datetime.fromisoformat(_CMP["until"])
 def ad(root,kind="wide"):
+    if _cmp_on():  # ενεργή καμπάνια: banner του πελάτη· μετά τη λήξη το script του footer το κρύβει και δείχνει το δικό μας
+        c=_CMP; a=f'href="{E(c["url"])}" target="_blank" rel="sponsored noopener"'
+        if kind=="box": pic=f'<img src="{E(c["box"])}" alt="{E(c["alt"])}" width="600" height="500" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px">'
+        else: pic=f'<picture><source media="(max-width:600px)" srcset="{E(c["mobile"])}"><img src="{E(c["wide"])}" alt="{E(c["alt"])}" width="1456" height="180" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px"></picture>'
+        return f'<div class="adw cmp" data-until="{E(c["until"])}"><small>Διαφήμιση</small><a {a}>{pic}</a></div><div class="cmpf" hidden>{_house(kind)}</div>'
+    return _house(kind)
+def _house(kind):
     if kind=="box":
         return f'<div class="adw"><small>Διαφήμιση</small><a class="ad box" href="/diafimisi#forma"><div><strong>Η επιχείρησή σου εδώ</strong><span>Προβολή σε όσους διαβάζουν τα νέα της Θεσσαλονίκης.</span></div><em>Μάθε πώς</em></a></div>'
     return f'<div class="adw"><small>Διαφήμιση</small><a class="ad" href="/diafimisi#forma"><div><strong>Διαφημιστείτε στο SKG News</strong><span>Banner και θέσεις ανάμεσα στα άρθρα για τοπικές επιχειρήσεις.</span></div><em>Δείτε τις θέσεις</em></a></div>'
@@ -97,6 +111,7 @@ def footer(root):
 <script>{{const f=document.getElementById('nlf');if(f){{f.onsubmit=e=>{{e.preventDefault();const m=f.querySelector('.nlm'),em=f.email.value.trim();
 if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(em)){{m.textContent='Γράψτε ένα έγκυρο email.';return}}if(!f.consent.checked){{m.textContent='Τσεκάρετε τη συγκατάθεση για να γραφτείτε.';return}}
 m.textContent='Γίνεται εγγραφή...';fetch({json.dumps(_NLEP)}+'?action=subscribe&consent=1&email='+encodeURIComponent(em)).then(r=>r.json()).then(r=>{{m.textContent=r.ok?(r.already?'Είστε ήδη εγγεγραμμένος/η. Ευχαριστούμε!':'Έτοιμο! Θα λάβετε ένα email καλωσορίσματος.'):'Κάτι πήγε στραβά, δοκιμάστε ξανά.';if(r.ok)f.reset()}}).catch(()=>m.textContent='Κάτι πήγε στραβά, δοκιμάστε ξανά.')}}}}}}</script>
+<script>document.querySelectorAll('.cmp').forEach(d=>{{if(Date.now()>Date.parse(d.dataset.until)){{d.remove();const f=d.nextElementSibling;if(f&&f.classList.contains('cmpf'))f.hidden=false}}}})</script>
 <footer><div class="wrap">
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
 <div class="fl"><a href="/politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="https://www.facebook.com/skgnews24.gr" target="_blank" rel="noopener">Facebook</a><a href="/sxetika">Ποιοι είμαστε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
@@ -141,6 +156,9 @@ ART_CSS='''<style>
 .art .body p{font-size:17px;line-height:1.7;margin:0 0 18px}
 .src{border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--soft)}
 .src a{color:var(--red);font-weight:700}
+.art .body h2.bh{font-size:22px;margin:28px 0 10px}.spb{display:block;width:fit-content;margin-top:8px;font:700 12px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.spx{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:10px;background:rgba(127,127,127,.06);display:flex;flex-wrap:wrap;gap:10px}.spx p{flex-basis:100%;margin:4px 0 0;font-size:13px;color:var(--soft)}
+.spl{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#e9b949;color:#13254a;font:800 15px Inter,sans-serif}
 .relh{display:inline-block;background:var(--red);color:#fff;font:800 20px/1 Literata,serif;padding:12px 18px;border-radius:8px;margin:36px 0 0}
 .more{display:grid;gap:10px;margin-top:16px}
 .hero{margin:24px 0 0}.hero img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:var(--ad)}.hero figcaption{font-size:13px;color:var(--soft);margin-top:8px}.hero a{text-decoration:underline}
@@ -174,6 +192,10 @@ const done=()=>{b.classList.add('ok');s.textContent='Αντιγράφηκε!';se
 
 try: _EP=json.load(open(f"{OUT}/data/poll.json")).get("endpoint","")
 except Exception: _EP=""
+def _spon(a):
+    sp=a.get("sponsor")
+    if not sp: return ""
+    return '<div class="spx">'+"".join(f'<a class="spl" href="{E(u)}" target="_blank" rel="sponsored noopener">{E(t)}</a>' for t,u in sp["links"])+f'<p>Το άρθρο είναι χορηγούμενο περιεχόμενο σε συνεργασία με το {E(sp["name"])}.</p></div>'
 def _video(a):
     v=a.get("video")
     if not v: return ""
@@ -196,13 +218,13 @@ for i,a in enumerate(A):
     for g in a.get("gallery",[]):  # έξτρα φωτογραφίες μέσα στο κείμενο: {"u","cap","pos"}
         _gal.setdefault(g.get("pos",1)-1,"")
         _gal[g.get("pos",1)-1]+=f'<figure class="hero"><img src="{E(g["u"])}" alt="{E(g.get("cap",""))}" loading="lazy" style="aspect-ratio:auto;max-height:820px;object-fit:contain;background:transparent"><figcaption>{E(g.get("cap",""))}</figcaption></figure>'
-    body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 or j==_adpos else "")+(_rahtml if j==_rapos else "")+(_mhtml if j==_mpos else "")+_gal.get(j,"") for j,p in enumerate(a["body"]))
+    body="".join((f"<h2 class=\"bh\">{E(p[3:])}</h2>" if p.startswith("## ") else f"<p>{E(p)}</p>")+(ad("../") if j==0 or j==_adpos else "")+(_rahtml if j==_rapos else "")+(_mhtml if j==_mpos else "")+_gal.get(j,"") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
     page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra)+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+SHARE_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
-<article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>{_share(a)}
+<article class="art"><span class="kick">{E(a["cat"])}</span>{('<span class="spb">Χορηγούμενο · σε συνεργασία με '+E(a["sponsor"]["name"])+'</span>') if a.get("sponsor") else ""}<h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>{_share(a)}
 {_video(a)}<figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: {(f'<a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})' if a["img"].get("src") else E(a["img"]["au"]))}</figcaption></figure>
-<div class="body" style="margin-top:24px">{body}</div>{_share(a,True)}
+<div class="body" style="margin-top:24px">{body}</div>{_spon(a)}{_share(a,True)}
 <h2 class="relh">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}"><img src="{E(b["img"]["u"])}" alt="" loading="lazy"><div><small>{E(b["cat"])} · {E(b["date"])}</small><span>{E(b["title"])}</span></div></a>' for b in others)}</div>
 </article>
 <aside><div class="sticky">{ad("../","box")}</div></aside>
