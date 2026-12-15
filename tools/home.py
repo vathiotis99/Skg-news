@@ -66,9 +66,12 @@ def build_home(A, E, head, header, footer, ad, POLL, CAL, CATID):
 
     def card(a, big=False, kick=True):
         return (f'<article class="cd{" big" if big else ""}"><a href="{u(a)}"><img src="{E(a["img"]["u"])}" alt="" loading="lazy">'
-                f'<time>{E(a["date"])}{(" · <span class=ck>" + E(a["cat"]) + "</span>") if kick else ""}</time><h3>{E(a["title"])}</h3></a></article>')
+                f'<time>{E(a["date"])}{(" · <span class=ck>" + E(a["cat"]) + "</span>") if kick else ""}{" · <span class=ck>Χορηγούμενο</span>" if a.get("sponsor") else ""}</time><h3>{E(a["title"])}</h3></a></article>')
 
-    epik = "".join(card(a) for a in A[3:9])
+    import datetime as _dtm
+    _now = _dtm.datetime.now(_dtm.timezone.utc)
+    pins = [a for a in A if a.get("pin_until") and _now <= _dtm.datetime.fromisoformat(a["pin_until"])]  # χορηγούμενα: καρφιτσωμένα πρώτα στην Επικαιρότητα
+    epik = "".join(card(a) for a in (pins + [a for a in A[3:12] if a not in pins])[:6])
     band = f'''<section class="band">
 <div><div class="tabs" role="tablist"><button role="tab" aria-selected="true" aria-controls="t1" id="b1">Ροή ειδήσεων</button><button role="tab" aria-selected="false" aria-controls="t2" id="b2">Δημοφιλή</button></div>
 <ol class="rl" id="t1" role="tabpanel" aria-labelledby="b1">{roi}</ol><ol class="rl" id="t2" role="tabpanel" aria-labelledby="b2" hidden>{pop}</ol></div>
