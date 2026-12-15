@@ -208,6 +208,11 @@ for i,a in enumerate(A):
     _cand=([b for b in A if b is not a and b["cat"]==a["cat"]]+[b for b in A if b is not a and b["cat"]!=a["cat"]])[:5]
     _ra_b,others=_cand[0],_cand[1:5]
     _n=len(a["body"]); _rapos=min(_n-2,max(1,_n//2-1)); _adpos=(_n*2//3-1) if _n>=7 else -1
+    def _okp(q):  # ποτέ ανάμεσα σε τίτλο ενότητας και το κείμενό του
+        while q>0 and a["body"][q].startswith("## "): q-=1
+        return q
+    _rapos=_okp(_rapos); _adpos=_okp(_adpos) if _adpos>=0 else -1
+    if _adpos==_rapos: _adpos=-1
     _rahtml=f'<a class="ra" href="/arthra/{_ra_b["slug"]}"><img src="{E(_ra_b["img"]["u"])}" alt="" loading="lazy"><div><small>Διαβάστε επίσης</small><span>{E(_ra_b["title"])}</span></div></a>' 
     _pub=a.get("pub") or a["date_iso"]+"T00:30:00+02:00"
     _ld={"@context":"https://schema.org","@type":"NewsArticle","headline":a["title"][:110],"description":a["lead"],"image":[a["img"]["u"]],"datePublished":_pub,"dateModified":_pub,"articleSection":a["cat"],"inLanguage":"el","mainEntityOfPage":f"https://skgnews24.gr/arthra/{a['slug']}","author":{"@type":"Organization","name":"Σύνταξη SKG News","url":"https://skgnews24.gr/sxetika"},"publisher":{"@type":"NewsMediaOrganization","name":"SKG News","url":"https://skgnews24.gr/","sameAs":["https://www.facebook.com/skgnews24.gr"],"logo":{"@type":"ImageObject","url":"https://skgnews24.gr/logo.png","width":600,"height":60}}}
