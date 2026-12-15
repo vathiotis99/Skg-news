@@ -144,7 +144,11 @@ ART_CSS='''<style>
 .relh{display:inline-block;background:var(--red);color:#fff;font:800 20px/1 Literata,serif;padding:12px 18px;border-radius:8px;margin:36px 0 0}
 .more{display:grid;gap:10px;margin-top:16px}
 .hero{margin:24px 0 0}.hero img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:var(--ad)}.hero figcaption{font-size:13px;color:var(--soft);margin-top:8px}.hero a{text-decoration:underline}
-.more a{display:block;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:12px 14px;background:rgba(127,127,127,.06)}
+.more a{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;background:rgba(127,127,127,.06)}
+.more a img,.ra img{width:96px;height:72px;flex:none;object-fit:cover;border-radius:6px;background:var(--ad)}.more a div,.ra div{min-width:0}
+.ra{display:flex;gap:12px;align-items:center;margin:4px 0 22px;padding:12px;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;background:rgba(127,127,127,.06)}
+.ra small{display:block;font:800 12px/1 Inter,system-ui,sans-serif;color:var(--red);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.ra span{display:block;font:700 17px/1.35 Literata,serif}.ra:hover span,.ra:active span{color:var(--red)}
 .more a small{display:block;font:700 12px/1 Inter,system-ui,sans-serif;color:var(--red);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .more a span{display:block;font:700 17px/1.35 Literata,serif}
 .more a:hover span,.more a:active span{color:var(--red)}
@@ -179,7 +183,10 @@ def _video(a):
     cap=f'<figcaption>{E(v.get("cap",""))} · <a href="https://www.instagram.com/{m.group(1)}/{m.group(2)}/" rel="noopener" target="_blank">Δείτε το στο Instagram</a></figcaption>'
     return f'<figure class="hero vid"><iframe src="{emb}" title="{E(v.get("cap","Βίντεο"))}" loading="lazy" allowfullscreen scrolling="no" style="width:100%;max-width:540px;height:760px;border:0;border-radius:12px;display:block;margin:0 auto;background:#fff"></iframe>{cap}</figure>'
 for i,a in enumerate(A):
-    others=([b for b in A if b is not a and b["cat"]==a["cat"]]+[b for b in A if b is not a and b["cat"]!=a["cat"]])[:4]
+    _cand=([b for b in A if b is not a and b["cat"]==a["cat"]]+[b for b in A if b is not a and b["cat"]!=a["cat"]])[:5]
+    _ra_b,others=_cand[0],_cand[1:5]
+    _n=len(a["body"]); _rapos=min(_n-2,max(1,_n//2-1)); _adpos=(_n*2//3-1) if _n>=7 else -1
+    _rahtml=f'<a class="ra" href="/arthra/{_ra_b["slug"]}"><img src="{E(_ra_b["img"]["u"])}" alt="" loading="lazy"><div><small>Διαβάστε επίσης</small><span>{E(_ra_b["title"])}</span></div></a>' 
     _pub=a.get("pub") or a["date_iso"]+"T00:30:00+02:00"
     _ld={"@context":"https://schema.org","@type":"NewsArticle","headline":a["title"][:110],"description":a["lead"],"image":[a["img"]["u"]],"datePublished":_pub,"dateModified":_pub,"articleSection":a["cat"],"inLanguage":"el","mainEntityOfPage":f"https://skgnews24.gr/arthra/{a['slug']}","author":{"@type":"Organization","name":"Σύνταξη SKG News","url":"https://skgnews24.gr/sxetika"},"publisher":{"@type":"NewsMediaOrganization","name":"SKG News","url":"https://skgnews24.gr/","sameAs":["https://www.facebook.com/skgnews24.gr"],"logo":{"@type":"ImageObject","url":"https://skgnews24.gr/logo.png","width":600,"height":60}}}
     _extra=f'<meta property="article:published_time" content="{_pub}"><meta property="article:section" content="{E(a["cat"])}"><script type="application/ld+json">{json.dumps(_ld,ensure_ascii=False).replace("</","<\\/")}</script>'
@@ -189,14 +196,14 @@ for i,a in enumerate(A):
     for g in a.get("gallery",[]):  # έξτρα φωτογραφίες μέσα στο κείμενο: {"u","cap","pos"}
         _gal.setdefault(g.get("pos",1)-1,"")
         _gal[g.get("pos",1)-1]+=f'<figure class="hero"><img src="{E(g["u"])}" alt="{E(g.get("cap",""))}" loading="lazy" style="aspect-ratio:auto;max-height:820px;object-fit:contain;background:transparent"><figcaption>{E(g.get("cap",""))}</figcaption></figure>'
-    body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 else "")+(_mhtml if j==_mpos else "")+_gal.get(j,"") for j,p in enumerate(a["body"]))
+    body="".join(f"<p>{E(p)}</p>"+(ad("../") if j==0 or j==_adpos else "")+(_rahtml if j==_rapos else "")+(_mhtml if j==_mpos else "")+_gal.get(j,"") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
     page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra)+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+SHARE_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
 <article class="art"><span class="kick">{E(a["cat"])}</span><h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>{_share(a)}
 {_video(a)}<figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: {(f'<a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})' if a["img"].get("src") else E(a["img"]["au"]))}</figcaption></figure>
 <div class="body" style="margin-top:24px">{body}</div>{_share(a,True)}
-<h2 class="relh">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}"><small>{E(b["cat"])} · {E(b["date"])}</small><span>{E(b["title"])}</span></a>' for b in others)}</div>
+<h2 class="relh">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}"><img src="{E(b["img"]["u"])}" alt="" loading="lazy"><div><small>{E(b["cat"])} · {E(b["date"])}</small><span>{E(b["title"])}</span></div></a>' for b in others)}</div>
 </article>
 <aside><div class="sticky">{ad("../","box")}</div></aside>
 </div></main>
