@@ -369,4 +369,4 @@ _ab=head("Ποιοι είμαστε | SKG News","Το SKG News είναι ειδ
 <h2>Διορθώσεις</h2><p>Αν εντοπίσετε λάθος σε κάποιο άρθρο, γράψτε μας μέσω της φόρμας και θα το διορθώσουμε το συντομότερο.</p>
 <h2>Επικοινωνία</h2><p>Για επικοινωνία, διορθώσεις ή διαφήμιση χρησιμοποιήστε τη <a href="/diafimisi#forma" style="color:var(--red);font-weight:700">φόρμα επικοινωνίας</a>.</p></main>'''+footer("")
 open(f"{OUT}/sxetika.html","w").write(_ab)
-open(f"{OUT}/robots.txt","w").write("User-agent: *\nAllow: /\nDisallow: /kodikas\nDisallow: /tools/\n\nSitemap: https://skgnews24.gr/sitemap.xml\nSitemap: https://skgnews24.gr/news-sitemap.xml\n")
+open(f"{OUT}/robots.txt","w").write("User-agent: *\nAllow: /\nDisallow: /kodikas\nDisallow: /tools/\nDisallow: /admin/\n\nSitemap: https://skgnews24.gr/sitemap.xml\nSitemap: https://skgnews24.gr/news-sitemap.xml\n")

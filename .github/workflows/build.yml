@@ -1,0 +1,35 @@
+name: Χτίσιμο site (άρθρα από τη Διαχείριση)
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', 'tools/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-site
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 tools/build_site.py
+      - name: Commit
+        run: |
+          git config user.name "SKG News bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "Καμία αλλαγή"; exit 0; }
+          git commit -m "Αυτόματο χτίσιμο site"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
