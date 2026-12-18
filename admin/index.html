@@ -331,8 +331,9 @@ $('tNew').onclick=()=>tab('new');$('tList').onclick=()=>tab('list');$('tNl').onc
 let EP=null;
 async function ep(){if(!EP)EP=(await (await fetch('/data/poll.json',{cache:'no-store'})).json()).endpoint;return EP}
 async function nlCall(action,extra){
-  const r=await fetch(await ep(),{method:'POST',body:JSON.stringify({tok:TOKEN,action,...(extra||{})})});
-  const j=await r.json();if(j.error==='auth')throw new Error('Το Apps Script δεν αναγνώρισε το κλειδί σου.');if(j.error)throw new Error('Σφάλμα: '+j.error);return j;
+  let j;
+  try{const r=await fetch(await ep(),{method:'POST',body:JSON.stringify({tok:TOKEN,action,...(extra||{})})});j=await r.json()}
+  catch(_){throw new Error('Δεν απάντησε το Apps Script. Κάνε ανανέωση σε λίγο· αν συνεχίζει, άνοιξε το link του Apps Script με ?action=stats για έλεγχο.')}if(j.error==='auth')throw new Error('Το Apps Script δεν αναγνώρισε το κλειδί σου.');if(j.error)throw new Error('Σφάλμα: '+j.error);return j;
 }
 async function showNl(){
   say('Φόρτωση newsletter…');
