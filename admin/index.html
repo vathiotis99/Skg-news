@@ -51,6 +51,7 @@ button:disabled{opacity:.5;cursor:wait}
 .pr .m{flex:1;min-width:0}.pr .m b{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pr .bar{height:6px;border-radius:3px;background:var(--red);margin-top:6px;opacity:.85}
 .pr .v{font:800 20px/1 system-ui;flex:none;text-align:right}.pr .v small{display:block;font:400 12px system-ui;color:var(--soft);margin-top:2px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs>div{position:relative}.thumbs img,.thumbs video{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block;background:#000}.thumbs span{position:absolute;left:4px;top:4px;background:var(--red);color:#fff;font:700 11px system-ui;padding:2px 6px;border-radius:6px}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px #0006}
 dialog::backdrop{background:#000a}
 .ins{padding:18px}
@@ -119,18 +120,22 @@ a{color:var(--red)}
     <textarea id="body" required placeholder="Γράψε το άρθρο. Άφησε κενή γραμμή ανάμεσα στις παραγράφους.&#10;&#10;Για υπότιτλο ενότητας γράψε στην αρχή της γραμμής: ## "></textarea>
     <p class="hint">Κενή γραμμή = νέα παράγραφος. Γραμμή που ξεκινά με <b>##</b> = υπότιτλος.</p>
 
-    <label for="photo">Φωτογραφία</label>
-    <input id="photo" type="file" accept="image/*">
+    <label for="photo">Φωτογραφίες <small>(μπορείς να διαλέξεις πολλές· η πρώτη είναι η κεντρική)</small></label>
+    <input id="photo" type="file" accept="image/*" multiple>
+    <div id="thumbs" class="thumbs"></div>
     <img id="prev" alt="Προεπισκόπηση φωτογραφίας">
     <p class="hint" id="photoHint">Μικραίνει αυτόματα πριν ανέβει.</p>
 
-    <label for="cap">Λεζάντα φωτογραφίας</label>
+    <label for="vfile">Βίντεο από το κινητό <small>(προαιρετικό – ένα ή περισσότερα, έως 40 MB το καθένα)</small></label>
+    <input id="vfile" type="file" accept="video/*" multiple>
+    <div id="vthumbs" class="thumbs"></div>
+    <label for="cap">Λεζάντα κεντρικής φωτογραφίας</label>
     <input id="cap" required placeholder="π.χ. Η Εγνατία Οδός (φωτογραφία αρχείου)">
 
     <label for="au">Πηγή φωτογραφίας</label>
     <input id="au" required value="SKG News" placeholder="π.χ. SKG News ή όνομα φωτογράφου">
 
-    <label for="video">Βίντεο Facebook ή Instagram <small>(προαιρετικό – link)</small></label>
+    <label for="video">Ή link βίντεο Facebook / Instagram <small>(προαιρετικό – link)</small></label>
     <input id="video" type="url" placeholder="https://www.facebook.com/reel/…">
 
     <label for="src">Πηγές <small>(προαιρετικό – μία ανά γραμμή: Όνομα | link)</small></label>
@@ -185,7 +190,7 @@ a{color:var(--red)}
 <script>
 const REPO='vathiotis99/skg-news', BR='main', API='https://api.github.com/repos/'+REPO+'/contents/';
 const $=id=>document.getElementById(id);
-let TOKEN=null, editing=null, photoData=null, ARTS=[], SCHEDS=[], STATS=null;
+let TOKEN=null, editing=null, photoData=null, extraPhotos=[], vidFiles=[], ARTS=[], SCHEDS=[], STATS=null;
 try{TOKEN=localStorage.getItem('skg_admin_tok')}catch(e){}
 
 function say(t,kind){const m=$('msg');m.textContent=t||'';m.className=t?('on '+(kind||'wait')):'';if(kind==='ok')setTimeout(()=>{if(m.textContent===t)say('')},8000)}
@@ -242,16 +247,34 @@ function slugify(t){
 function uniqueSlug(base,list,self){let s=base,n=2;while(list.some(a=>a.slug===s&&a!==self))s=base+'-'+n++;return s}
 
 /* --- φωτογραφία: σμίκρυνση σε JPEG --- */
+async function shrink(f){
+  const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
+  const W=Math.min(1600,bmp.width),H=Math.round(bmp.height*W/bmp.width);
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(bmp,0,0,W,H);
+  return c.toDataURL('image/jpeg',.84);
+}
 $('photo').onchange=async()=>{
-  const f=$('photo').files[0];photoData=null;if(!f){$('prev').style.display='none';return}
+  const fs=[...$('photo').files];photoData=null;extraPhotos=[];$('thumbs').innerHTML='';$('prev').style.display='none';if(!fs.length)return;
+  $('photoHint').textContent='Επεξεργασία φωτογραφιών…';
   try{
-    const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
-    const W=Math.min(1600,bmp.width),H=Math.round(bmp.height*W/bmp.width);
-    const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(bmp,0,0,W,H);
-    const url=c.toDataURL('image/jpeg',.84);photoData=url.split(',')[1];
-    $('prev').src=url;$('prev').style.display='block';$('photoHint').textContent=`Έτοιμη: ${W}×${H}, ${Math.round(photoData.length*.75/1024)} KB`;
-  }catch(e){say('Δεν διαβάστηκε η φωτογραφία. Δοκίμασε JPG ή PNG.','err')}
+    const urls=[];for(const f of fs)urls.push(await shrink(f));
+    photoData=urls[0].split(',')[1];extraPhotos=urls.slice(1).map(u=>u.split(',')[1]);
+    $('thumbs').innerHTML=urls.map((u,i)=>`<div><img src="${u}" alt=""><span>${i?i+1:'Κεντρική'}</span></div>`).join('');
+    $('photoHint').textContent=fs.length>1?`${fs.length} φωτογραφίες: η 1η πάνω στο άρθρο, οι υπόλοιπες μέσα στο κείμενο.`:'1 φωτογραφία, έτοιμη.';
+  }catch(e){say('Δεν διαβάστηκε κάποια φωτογραφία. Δοκίμασε JPG ή PNG.','err')}
 };
+$('vfile').onchange=()=>{
+  vidFiles=[...$('vfile').files];const big=vidFiles.filter(f=>f.size>40*1024*1024);
+  if(big.length){say(`Πολύ μεγάλο βίντεο (${big.map(f=>Math.round(f.size/1048576)+' MB').join(', ')}). Έως 40 MB το καθένα — κόψ' το πιο σύντομο.`,'err');vidFiles=vidFiles.filter(f=>f.size<=40*1024*1024)}
+  $('vthumbs').innerHTML=vidFiles.map(f=>`<div><video src="${URL.createObjectURL(f)}#t=0.5" muted playsinline preload="metadata"></video><span>${(f.size/1048576).toFixed(1)} MB</span></div>`).join('');
+};
+function bytesB64(buf){const u=new Uint8Array(buf);let o='';for(let i=0;i<u.length;i+=0x8000)o+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(o)}
+function posterOf(file){return new Promise(res=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(file);
+  const done=x=>{clearTimeout(t);res(x)},t=setTimeout(()=>done(null),8000);
+  v.onloadeddata=()=>{try{v.currentTime=Math.min(0.5,(v.duration||1)/2)}catch(_){done(null)}};
+  v.onseeked=()=>{try{const W=Math.min(1080,v.videoWidth),H=Math.round(v.videoHeight*W/v.videoWidth),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(v,0,0,W,H);done(c.toDataURL('image/jpeg',.8).split(',')[1])}catch(_){done(null)}};
+  v.onerror=()=>done(null)})}
+function spread(k,n){return Array.from({length:k},(_,i)=>Math.max(1,Math.min(n,Math.round((i+1)*n/(k+1)))))}
 
 /* --- φόρμα --- */
 function paragraphs(t){return t.replace(/\r/g,'').split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).map(p=>p.replace(/^##\s*/,'## '))}
@@ -275,6 +298,21 @@ $('form').onsubmit=async ev=>{
       await gh(path,{method:'PUT',body:JSON.stringify({message:'Φωτογραφία: '+title.slice(0,60),branch:BR,content:photoData})});
       imgU='/'+path;
     }
+    let gallery=null,newVids=[];
+    if(editing&&photoData)gallery=[];
+    if(extraPhotos.length){gallery=[];const ps=spread(extraPhotos.length,body.length);
+      for(let i=0;i<extraPhotos.length;i++){say(`Ανεβαίνει φωτογραφία ${i+2} από ${extraPhotos.length+1}…`);
+        const path=`img/${slug}-${Date.now().toString(36)}-${i+2}.jpg`;
+        await gh(path,{method:'PUT',body:JSON.stringify({message:'Φωτογραφία: '+title.slice(0,60),branch:BR,content:extraPhotos[i]})});
+        gallery.push({u:'/'+path,cap:'',pos:ps[i]})}}
+    if(vidFiles.length){const ps=spread(vidFiles.length,body.length);
+      for(let i=0;i<vidFiles.length;i++){const f=vidFiles[i],id=`${slug}-${Date.now().toString(36)}`,ext=(f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
+        say(`Ανεβαίνει βίντεο ${i+1} από ${vidFiles.length} (${Math.round(f.size/1048576)} MB) — μην κλείσεις τη σελίδα…`);
+        const poster=await posterOf(f);let pu='';
+        if(poster){await gh(`img/${id}-poster.jpg`,{method:'PUT',body:JSON.stringify({message:'Εικόνα βίντεο',branch:BR,content:poster})});pu=`/img/${id}-poster.jpg`}
+        await gh(`video/${id}.${ext}`,{method:'PUT',body:JSON.stringify({message:'Βίντεο: '+title.slice(0,60),branch:BR,content:bytesB64(await f.arrayBuffer())})});
+        newVids.push({file:`/video/${id}.${ext}`,poster:pu,pos:ps[i],cap:''})}}
+    const media=a=>{if(gallery)a.gallery=gallery;if(newVids.length)a.videos=[...(a.videos||[]),...newVids];return a};
     say(later?'Προγραμματισμός…':editing?'Αποθήκευση αλλαγών…':'Δημοσίευση άρθρου…');
     const fields={cat:$('cat').value,title,lead:$('lead').value.trim(),body,src:sources($('src').value)};
     const card=$('card').value.trim(),video=$('video').value.trim();
@@ -290,19 +328,19 @@ $('form').onsubmit=async ev=>{
         if(card)a.card_title=card;else delete a.card_title;
         if(video)a.video={u:video,cap:(a.video&&a.video.cap)||'Το βίντεο'};else delete a.video;
         if(later){a.pub=now.pub;a.date=now.date;a.date_iso=now.iso}
-        return list;
+        media(a);return list;
       }
       if(moved){const a={...moved,...fields,img:{...moved.img,u:imgU,cap:$('cap').value.trim(),au:$('au').value.trim()},pub:now.pub,date:now.date,date_iso:now.iso};
         if(photoData){delete a.img.src;delete a.img.lic}
         if(card)a.card_title=card;else delete a.card_title;
         if(video)a.video={u:video,cap:(moved.video&&moved.video.cap)||'Το βίντεο'};else delete a.video;
-        return [a,...list.filter(x=>x.slug!==a.slug)]}
+        return [media(a),...list.filter(x=>x.slug!==a.slug)]}
       slug=uniqueSlug(slug,later?[...list,...ARTS]:list);
       if(imgU&&!imgU.includes(slug)){} // το όνομα αρχείου έχει ήδη μοναδικό χρονόσημο
       const order=Math.max(0,...list.filter(x=>x.date_iso===now.iso).map(x=>x.order||0))+1;
       const a={cat:fields.cat,date:now.date,date_iso:now.iso,slug,order,pub:now.pub,title,...(card?{card_title:card}:{}),lead:fields.lead,body,src:fields.src,
         ...(video?{video:{u:video,cap:'Το βίντεο'}}:{}),img:{u:imgU,cap:$('cap').value.trim(),au:$('au').value.trim()}};
-      return [a,...list];
+      return [media(a),...list];
     },(later?'Προγραμματισμένο άρθρο: ':editing?'Διόρθωση άρθρου: ':'Νέο άρθρο: ')+title.slice(0,70),target);
     const link='https://skgnews24.gr/arthra/'+slug, whenTxt=later?new Date(now.ms).toLocaleString('el-GR',{timeZone:'Europe/Athens',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     resetForm();
@@ -312,7 +350,7 @@ $('form').onsubmit=async ev=>{
   finally{btn.disabled=false}
 };
 
-function resetForm(){$('form').reset();$('au').value='SKG News';photoData=null;editing=null;$('prev').style.display='none';$('photoHint').textContent='Μικραίνει αυτόματα πριν ανέβει.';$('formTitle').textContent='Νέο άρθρο';$('pubBtn').textContent='Δημοσίευση';$('cancelEdit').hidden=true;setWhen('now')}
+function resetForm(){$('form').reset();$('au').value='SKG News';photoData=null;extraPhotos=[];vidFiles=[];$('thumbs').innerHTML='';$('vthumbs').innerHTML='';editing=null;$('prev').style.display='none';$('photoHint').textContent='Μικραίνει αυτόματα πριν ανέβει.';$('formTitle').textContent='Νέο άρθρο';$('pubBtn').textContent='Δημοσίευση';$('cancelEdit').hidden=true;setWhen('now')}
 $('cancelEdit').onclick=()=>{resetForm();say('')};
 let WHEN='now';
 function setWhen(w){WHEN=w;document.querySelectorAll('#when button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));$('laterBox').hidden=w!=='later';if(!editing||!editing._sched)$('pubBtn').textContent=editing?'Αποθήκευση αλλαγών':(w==='later'?'Προγραμματισμός':'Δημοσίευση')}
@@ -322,7 +360,7 @@ function startEdit(a){
   editing=a;tab('new');
   $('cat').value=a.cat;$('title').value=a.title;$('card').value=a.card_title||'';$('lead').value=a.lead;$('body').value=a.body.join('\n\n');
   $('cap').value=a.img.cap||'';$('au').value=a.img.au||'';$('video').value=(a.video&&a.video.u)||'';$('src').value=(a.src||[]).map(s=>s[0]+' | '+s[1]).join('\n');
-  $('prev').src=a.img.u;$('prev').style.display='block';$('photoHint').textContent='Διάλεξε νέα φωτογραφία μόνο αν θες να την αλλάξεις.';
+  $('prev').src=a.img.u;$('prev').style.display='block';$('photoHint').textContent=`Έχει ${1+(a.gallery||[]).length} φωτογραφίες${(a.videos||[]).length?' και '+a.videos.length+' βίντεο':''}. Αν διαλέξεις νέες φωτογραφίες, αντικαθιστούν τις παλιές· τα νέα βίντεο προστίθενται.`;
   setWhen(a._sched?'later':'now');if(a._sched)$('at').value=a.pub.slice(0,16);
   $('formTitle').textContent='Επεξεργασία άρθρου';$('pubBtn').textContent='Αποθήκευση αλλαγών';$('cancelEdit').hidden=false;window.scrollTo({top:0});
 }

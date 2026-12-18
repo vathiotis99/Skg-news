@@ -256,6 +256,9 @@ for i,a in enumerate(A):
     for g in a.get("gallery",[]):  # έξτρα φωτογραφίες μέσα στο κείμενο: {"u","cap","pos"}
         _gal.setdefault(g.get("pos",1)-1,"")
         _gal[g.get("pos",1)-1]+=f'<figure class="hero"><img src="{E(g["u"])}" alt="{E(g.get("cap",""))}" loading="lazy" style="aspect-ratio:auto;max-height:820px;object-fit:contain;background:transparent"><figcaption>{E(g.get("cap",""))}</figcaption></figure>'
+    for v in a.get("videos",[]):  # βίντεο από τη Διαχείριση: {"file","poster","pos","cap"}
+        _gal.setdefault(v.get("pos",1)-1,"")
+        _gal[v.get("pos",1)-1]+=f'<figure class="hero vid"><video controls playsinline preload="metadata"{(" poster=\""+E(v["poster"])+"\"") if v.get("poster") else ""} style="width:100%;max-height:820px;border-radius:12px;display:block;margin:0 auto;background:#000"><source src="{E(v["file"])}" type="video/mp4"></video>{("<figcaption>"+E(v["cap"])+"</figcaption>") if v.get("cap") else ""}</figure>'
     body="".join((f"<h2 class=\"bh\">{E(p[3:])}</h2>" if p.startswith("## ") else f"<p>{E(p)}</p>")+(ad("../") if j==0 or j==_adpos else "")+(_rahtml if j==_rapos else "")+(_mhtml if j==_mpos else "")+_gal.get(j,"") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
     page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra)+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+SHARE_CSS+f'''
