@@ -185,7 +185,7 @@ ART_CSS='''<style>
 .more a span{display:block;font:700 17px/1.35 Literata,serif}
 .more a:hover span,.more a:active span{color:var(--red)}
 </style>'''
-import re as _re
+import re as _re, urllib.parse as _up
 def _share(a,bottom=False):
     u=f"https://skgnews24.gr/arthra/{a['slug']}"; q=__import__("urllib.parse").parse.quote
     fb=f"https://www.facebook.com/sharer/sharer.php?u={q(u,safe='')}"
@@ -213,6 +213,12 @@ def _spon(a):
 def _video(a):
     v=a.get("video")
     if not v: return ""
+    fb=_re.search(r"facebook\.com/(?:[\w.]+/videos/(?:[^/]*/)?|reel/|watch/\?v=)(\d+)",v.get("u",""))
+    if fb:
+        _fu=f"https://www.facebook.com/reel/{fb.group(1)}"
+        emb="https://www.facebook.com/plugins/video.php?href="+_up.quote(_fu,safe="")+"&show_text=false"
+        cap=f'<figcaption>{E(v.get("cap",""))} · <a href="{_fu}" rel="noopener" target="_blank">Δείτε το στο Facebook</a></figcaption>'
+        return f'<figure class="hero vid"><iframe src="{emb}" title="{E(v.get("cap","Βίντεο"))}" loading="lazy" allowfullscreen scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" style="width:100%;max-width:400px;aspect-ratio:9/16;border:0;border-radius:12px;display:block;margin:0 auto;background:#000"></iframe>{cap}</figure>'
     m=_re.search(r"instagram\.com/(?:[\w.]+/)?(reel|p)/([\w-]+)",v.get("u",""))
     if not m: return ""
     emb=f"https://www.instagram.com/{m.group(1)}/{m.group(2)}/embed/"
