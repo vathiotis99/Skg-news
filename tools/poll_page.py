@@ -6,7 +6,7 @@ def poll_body(OUT, embed=False):
     PARTIES=[("nd","ΝΔ","Μητσοτάκης"),("elas","ΕΛΑΣ","Τσίπρας"),("pasok","ΠΑΣΟΚ","Ανδρουλάκης"),("syriza","ΣΥΡΙΖΑ","Δούρου"),("ellisi","Ελληνική Λύση","Βελόπουλος"),("plefsi","Πλεύση Ελευθερίας","Κωνσταντοπούλου"),("mera25","ΜέΡΑ25","Βαρουφάκης"),("foni","Φωνή Λογικής","Λατινοπούλου"),("dimokrates","Δημοκράτες","Κασσελάκης")]
     COLS=["#1f5fbf","#d4231b","#2e9e5b","#e08a00","#7a3fb0","#00a3a3","#c2185b","#6d6d6d","#8d6e2f"]
     pj=json.dumps([{"id":i,"n":n,"l":l,"c":COLS[k]} for k,(i,n,l) in enumerate(PARTIES)],ensure_ascii=False)
-    b=open(f"{OUT}/tools/poll_body.html",encoding="utf-8").read().replace("__EP__",json.dumps(_poll.get("endpoint",""))).replace("__P__",pj)
+    b=open(f"{OUT}/tools/poll_body.html",encoding="utf-8").read().replace("__EP__",json.dumps(_poll.get("vote_endpoint") or _poll.get("endpoint",""))).replace("__P__",pj)
     if embed:
         b=b.replace('<main class="wrap pw">','<section class="pw pwe" id="psifoforia" aria-label="Ψηφοφορία αναγνωστών">').replace('</div></main>','</div><p style="margin-top:14px"><a href="/psifoforia" style="font-weight:700;color:var(--red)">Μοιραστείτε την ψηφοφορία →</a></p></section>')
         b=b.replace('<h1>','<h2 class="ph">').replace('</h1>','</h2>')
