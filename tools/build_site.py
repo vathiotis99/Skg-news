@@ -94,7 +94,7 @@ def head(title,desc,root,img=None,url=None,typ="website",extra=""):
 def header(root):
     return f'''<header class="top"><div class="wrap">
 <div class="bar"><span style="display:flex;align-items:center;gap:12px"><a class="logo" href="/">SKG <b>News</b></a><a class="fb" href="https://www.facebook.com/skgnews24.gr" target="_blank" rel="noopener" aria-label="Το SKG News στο Facebook" title="Ακολουθήστε μας στο Facebook"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19.5v-6.1h2.1l.3-2.4h-2.4V9.5c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.1 1.1-3.1 3.2V11H8.8v2.4h2.1v6.1z" fill="#fff"/></svg></a></span><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/oikonomia">Οικονομία</a><a href="/omogeneia">Ομογένεια</a><a href="/diethni">Διεθνή</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
+<nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/oikonomia">Οικονομία</a><a href="/omogeneia">Ομογένεια</a><a href="/diethni">Διεθνή</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/newsletter">Newsletter</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
 </div></header>
 '''
 import datetime as _dt
@@ -118,7 +118,7 @@ def _house(kind):
 try: _NLEP=json.load(open(f"{OUT}/data/poll.json")).get("endpoint","")
 except Exception: _NLEP=""
 def footer(root):
-    return f'''<section class="nl" aria-label="Newsletter"><div class="wrap"><div class="nlb"><div><h2>Οι ειδήσεις στο email σας</h2><p>Κάθε πρωί τα σημαντικότερα από τη Θεσσαλονίκη και όλη την Ελλάδα. Δωρεάν.</p></div>
+    return f'''<section class="nl" id="eggrafi" aria-label="Newsletter"><div class="wrap"><div class="nlb"><div><h2>Οι ειδήσεις στο email σας</h2><p>Κάθε πρωί τα σημαντικότερα από τη Θεσσαλονίκη και όλη την Ελλάδα. Δωρεάν.</p></div>
 <form id="nlf" novalidate><input type="email" name="email" placeholder="Το email σας" required autocomplete="email" aria-label="Email"><button type="submit">Εγγραφή</button>
 <label class="nlc"><input type="checkbox" name="consent" required><span>Συμφωνώ να λαμβάνω το newsletter. Μπορώ να διαγραφώ όποτε θέλω (<a href="/aporrito">απόρρητο</a>).</span></label><p class="nlm" role="status" aria-live="polite"></p></form></div></div></section>
 <style>.nl{{background:#d4231b;color:#fff;margin-top:40px}}.nlb{{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;padding-block:28px}}@media(max-width:760px){{.nlb{{grid-template-columns:1fr}}}}.nl h2{{color:#fff;margin:0;font-size:clamp(22px,2.6vw,30px)}}.nl p{{margin:6px 0 0;opacity:.95}}#nlf{{display:flex;flex-wrap:wrap;gap:8px}}#nlf input[type=email]{{flex:1 1 200px;min-height:46px;border:0;border-radius:10px;padding:0 14px;font:inherit;font-size:16px}}#nlf button{{min-height:46px;border:0;border-radius:10px;padding:0 20px;background:#111;color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}}.nlc{{flex-basis:100%;font-size:13px;display:flex;gap:10px;align-items:flex-start;line-height:1.4}}.nlc input{{width:20px;height:20px;flex:none;margin:0}}.nlc a{{color:#fff;text-decoration:underline}}.nlm{{flex-basis:100%;font-weight:700;margin:0}}</style>
@@ -351,7 +351,7 @@ open(f"{OUT}/aporrito.html","w").write(pp)
 print("built",len(A),"articles")
 
 # ---- sitemap & robots (για Google)
-_urls=["https://skgnews24.gr/"]+[f"https://skgnews24.gr/{c}" for c in CATID.values()]+["https://skgnews24.gr/psifoforia","https://skgnews24.gr/diafimisi","https://skgnews24.gr/sxetika"]
+_urls=["https://skgnews24.gr/"]+[f"https://skgnews24.gr/{c}" for c in CATID.values()]+["https://skgnews24.gr/psifoforia","https://skgnews24.gr/newsletter","https://skgnews24.gr/diafimisi","https://skgnews24.gr/sxetika"]
 _sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 _sm+="".join(f"<url><loc>{u}</loc><changefreq>hourly</changefreq></url>\n" for u in _urls)
 _sm+="".join(f"<url><loc>https://skgnews24.gr/arthra/{a['slug']}</loc><lastmod>{a['date_iso']}</lastmod></url>\n" for a in A)
@@ -369,4 +369,16 @@ _ab=head("Ποιοι είμαστε | SKG News","Το SKG News είναι ειδ
 <h2>Διορθώσεις</h2><p>Αν εντοπίσετε λάθος σε κάποιο άρθρο, γράψτε μας μέσω της φόρμας και θα το διορθώσουμε το συντομότερο.</p>
 <h2>Επικοινωνία</h2><p>Για επικοινωνία, διορθώσεις ή διαφήμιση χρησιμοποιήστε τη <a href="/diafimisi#forma" style="color:var(--red);font-weight:700">φόρμα επικοινωνίας</a>.</p></main>'''+footer("")
 open(f"{OUT}/sxetika.html","w").write(_ab)
+# ---- Σελίδα Newsletter ----
+_nlitems="".join(f'<li><a href="/arthra/{a["slug"]}"><small>{E(a["cat"])}</small>{E(a.get("card_title") or a["title"])}</a></li>' for a in A[:5])
+_nl=head("Newsletter | SKG News","Οι σημαντικότερες ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα κάθε πρωί στο email σας. Δωρεάν.","",url="https://skgnews24.gr/newsletter")+header("")+f'''<main class="wrap" style="max-width:760px;padding-block:32px">
+<span class="kick">Newsletter</span><h1 style="font-size:clamp(32px,5vw,48px)">Οι ειδήσεις της ημέρας, κάθε πρωί στο email σας</h1>
+<p style="font-size:19px;color:var(--soft);margin-top:14px">Κάθε μέρα στις 8:00 σας στέλνουμε ένα σύντομο email με τα σημαντικότερα άρθρα του SKG News από τη Θεσσαλονίκη και όλη την Ελλάδα. Δωρεάν, χωρίς spam.</p>
+<ul class="nlwhy"><li><b>Μία φορά τη μέρα</b><span>Ένα email το πρωί, τίποτα παραπάνω.</span></li><li><b>Τα σημαντικά μόνο</b><span>Έως 10 ειδήσεις του τελευταίου 24ώρου.</span></li><li><b>Διαγραφή με ένα κλικ</b><span>Σε κάθε email υπάρχει σύνδεσμος διαγραφής.</span></li></ul>
+<a class="nlgo" href="#eggrafi">Γραφτείτε τώρα ↓</a>
+<h2 style="margin-top:40px">Τι θα λάβετε, π.χ. σήμερα</h2><ol class="nlprev">{_nlitems}</ol></main>
+<style>.nlwhy{{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}}@media(max-width:640px){{.nlwhy{{grid-template-columns:1fr}}}}.nlwhy li{{border:1px solid var(--line);border-radius:12px;padding:16px}}.nlwhy b{{display:block;font-size:17px}}.nlwhy span{{color:var(--soft);font-size:15px}}
+.nlgo{{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;margin-top:24px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:17px}}
+.nlprev{{padding-left:22px;margin-top:14px}}.nlprev li{{padding:10px 0;border-bottom:1px solid var(--line)}}.nlprev a{{font-weight:700;font-family:Literata,Georgia,serif;font-size:18px;line-height:1.3}}.nlprev small{{display:block;color:var(--red);font:700 13px Inter,sans-serif}}</style>'''+footer("")
+open(f"{OUT}/newsletter.html","w").write(_nl)
 open(f"{OUT}/robots.txt","w").write("User-agent: *\nAllow: /\nDisallow: /kodikas\nDisallow: /tools/\nDisallow: /admin/\n\nSitemap: https://skgnews24.gr/sitemap.xml\nSitemap: https://skgnews24.gr/news-sitemap.xml\n")
