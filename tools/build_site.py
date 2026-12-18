@@ -2,6 +2,19 @@ import json, html, os, shutil
 import pathlib
 OUT=str(pathlib.Path(__file__).resolve().parent.parent)
 A=json.load(open(f"{OUT}/data/articles.json"))
+# Προγραμματισμένα άρθρα (data/scheduled.json): όσα έφτασε η ώρα τους μπαίνουν στα δημοσιευμένα.
+import datetime as _sdt
+try: _S=json.load(open(f"{OUT}/data/scheduled.json"))
+except Exception: _S=[]
+if _S:
+    _now=_sdt.datetime.now(_sdt.timezone.utc)
+    _due=[a for a in _S if _sdt.datetime.fromisoformat(a["pub"])<=_now]
+    if _due:
+        _due.sort(key=lambda a:a["pub"],reverse=True)
+        A=_due+A
+        json.dump(A,open(f"{OUT}/data/articles.json","w"),ensure_ascii=False,indent=1)
+        json.dump([a for a in _S if a not in _due],open(f"{OUT}/data/scheduled.json","w"),ensure_ascii=False,indent=1)
+        print("δημοσιεύτηκαν προγραμματισμένα:",len(_due))
 # Έλεγχος φωτογραφιών Wikimedia: η μικρογραφία πρέπει να έχει τη μορφή
 # .../commons/thumb/<x>/<xy>/<Αρχείο>/<πλάτος>px-<Αρχείο> (με το όνομα αρχείου ΚΑΙ ως φάκελο),
 # αλλιώς η εικόνα δεν φορτώνει. Σταματάμε το build αν βρεθεί λάθος.

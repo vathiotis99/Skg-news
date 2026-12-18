@@ -136,6 +136,9 @@ a{color:var(--red)}
     <label for="src">Πηγές <small>(προαιρετικό – μία ανά γραμμή: Όνομα | link)</small></label>
     <textarea id="src" style="min-height:70px" placeholder="ΕΛ.ΑΣ. | https://www.astynomia.gr/…"></textarea>
 
+    <label>Πότε θα δημοσιευτεί;</label>
+    <div class="seg" id="when" role="group" aria-label="Πότε"><button type="button" data-w="now" class="on">Τώρα</button><button type="button" data-w="later">Αργότερα</button></div>
+    <div id="laterBox" hidden><input id="at" type="datetime-local" aria-label="Ημερομηνία και ώρα δημοσίευσης"><p class="hint">Ώρα Ελλάδας. Το άρθρο εμφανίζεται στο site έως 15–20 λεπτά μετά την ώρα αυτή.</p></div>
     <div class="row" style="margin-top:24px">
       <button type="button" id="cancelEdit" class="ghost" hidden>Ακύρωση</button>
       <button type="submit" id="pubBtn">Δημοσίευση</button>
@@ -153,7 +156,7 @@ a{color:var(--red)}
 </section>
 <section id="pop" hidden>
     <h2>Δημοφιλή άρθρα</h2>
-    <div class="seg" role="group" aria-label="Περίοδος"><button data-p="h">Τελευταία ώρα</button><button data-p="d" class="on">24ωρο</button><button data-p="t">Συνολικά</button></div>
+    <div class="seg" id="popSeg" role="group" aria-label="Περίοδος"><button data-p="h">Τελευταία ώρα</button><button data-p="d" class="on">24ωρο</button><button data-p="t">Συνολικά</button></div>
     <div id="popList"></div>
   </section>
   <section id="nl" hidden>
@@ -182,7 +185,7 @@ a{color:var(--red)}
 <script>
 const REPO='vathiotis99/skg-news', BR='main', API='https://api.github.com/repos/'+REPO+'/contents/';
 const $=id=>document.getElementById(id);
-let TOKEN=null, editing=null, photoData=null, ARTS=[], STATS=null;
+let TOKEN=null, editing=null, photoData=null, ARTS=[], SCHEDS=[], STATS=null;
 try{TOKEN=localStorage.getItem('skg_admin_tok')}catch(e){}
 
 function say(t,kind){const m=$('msg');m.textContent=t||'';m.className=t?('on '+(kind||'wait')):'';if(kind==='ok')setTimeout(()=>{if(m.textContent===t)say('')},8000)}
@@ -195,16 +198,19 @@ async function gh(path,opt={},accept){
 }
 const b64=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=0x8000)o+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(o)};
 
-async function loadArticles(){
-  const [meta,raw]=await Promise.all([gh('data/articles.json?ref='+BR),gh('data/articles.json?ref='+BR,{},'application/vnd.github.raw+json')]);
-  return {sha:meta.sha,list:JSON.parse(raw)};
+const LIVE='data/articles.json', SCHED='data/scheduled.json';
+async function loadArticles(file){
+  file=file||LIVE;
+  try{const [meta,raw]=await Promise.all([gh(file+'?ref='+BR),gh(file+'?ref='+BR,{},'application/vnd.github.raw+json')]);return {sha:meta.sha,list:JSON.parse(raw)}}
+  catch(e){if(e.status===404&&file===SCHED)return {sha:null,list:[]};throw e}
 }
-async function saveArticles(mutate,message){
+async function saveArticles(mutate,message,file){
+  file=file||LIVE;
   for(let attempt=0;attempt<3;attempt++){
-    const {sha,list}=await loadArticles();
+    const {sha,list}=await loadArticles(file);
     const out=mutate(list);
-    try{await gh('data/articles.json',{method:'PUT',body:JSON.stringify({message,branch:BR,sha,content:b64(JSON.stringify(out,null,1))})});return out}
-    catch(e){if(e.status!==409||attempt===2)throw e}
+    try{await gh(file,{method:'PUT',body:JSON.stringify({message,branch:BR,...(sha?{sha}:{}),content:b64(JSON.stringify(out,null,1))})});return out}
+    catch(e){if(!(e.status===409||e.status===422)||attempt===2)throw e}
   }
 }
 
@@ -217,6 +223,13 @@ function athensNow(){
   const off=Math.round((local-Math.floor(d.getTime()/1000)*1000)/60000),oh=String(Math.floor(Math.abs(off)/60)).padStart(2,'0'),om=String(Math.abs(off)%60).padStart(2,'0');
   const iso=`${p.year}-${p.month}-${p.day}`;
   return {iso,pub:`${iso}T${p.hour}:${p.minute}:00${off>=0?'+':'-'}${oh}:${om}`,date:`${+p.day} ${MONTHS[+p.month-1]} ${p.year}`};
+}
+function athensAt(localStr){ // "2026-12-19T08:30" ώρα Ελλάδας
+  const [d,t]=localStr.split('T'),[Y,M,D]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);
+  const guess=Date.UTC(Y,M-1,D,h,mi),p={};
+  new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess)).forEach(x=>p[x.type]=x.value);
+  const off=Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-guess)/60000),oh=String(Math.floor(Math.abs(off)/60)).padStart(2,'0'),om=String(Math.abs(off)%60).padStart(2,'0');
+  return {iso:d,pub:`${d}T${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}:00${off>=0?'+':'-'}${oh}:${om}`,date:`${D} ${MONTHS[M-1]} ${Y}`,ms:guess-off*60000};
 }
 const GR={'α':'a','β':'v','γ':'g','δ':'d','ε':'e','ζ':'z','η':'i','θ':'th','ι':'i','κ':'k','λ':'l','μ':'m','ν':'n','ξ':'x','ο':'o','π':'p','ρ':'r','σ':'s','ς':'s','τ':'t','υ':'y','φ':'f','χ':'x','ψ':'ps','ω':'o'};
 const STOP=new Set(['o','i','to','ta','oi','tis','tou','ton','tin','ti','twn','me','se','kai','gia','apo','sto','sti','stin','ston','stis','sta','stous','na','tha','pou','enan','ena','mia','os','ap','ena','ti','den','toy','toys','tous']);
@@ -251,7 +264,10 @@ $('form').onsubmit=async ev=>{
   if(body.length<2){say('Γράψε τουλάχιστον 2 παραγράφους (με κενή γραμμή ανάμεσα).','err');$('body').focus();return}
   const btn=$('pubBtn');btn.disabled=true;
   try{
-    const now=athensNow();
+    const later=WHEN==='later';let now=athensNow();
+    if(later){if(!$('at').value){say('Διάλεξε ημερομηνία και ώρα.','err');$('at').focus();btn.disabled=false;return}
+      now=athensAt($('at').value);if(now.ms<Date.now()+60000){say('Η ώρα πρέπει να είναι στο μέλλον.','err');btn.disabled=false;return}}
+    const target=later?SCHED:LIVE, src=editing?(editing._sched?SCHED:LIVE):target;
     let slug=editing?editing.slug:slugify(title), imgU=editing?editing.img.u:null;
     if(photoData){
       say('Ανεβαίνει η φωτογραφία…');
@@ -259,41 +275,55 @@ $('form').onsubmit=async ev=>{
       await gh(path,{method:'PUT',body:JSON.stringify({message:'Φωτογραφία: '+title.slice(0,60),branch:BR,content:photoData})});
       imgU='/'+path;
     }
-    say(editing?'Αποθήκευση αλλαγών…':'Δημοσίευση άρθρου…');
+    say(later?'Προγραμματισμός…':editing?'Αποθήκευση αλλαγών…':'Δημοσίευση άρθρου…');
     const fields={cat:$('cat').value,title,lead:$('lead').value.trim(),body,src:sources($('src').value)};
     const card=$('card').value.trim(),video=$('video').value.trim();
+    let moved=null;
+    if(editing&&src!==target){ // αλλαγή από προγραμματισμένο σε τώρα (ή αντίστροφα)
+      await saveArticles(list=>{moved=list.find(x=>x.slug===editing.slug);return list.filter(x=>x.slug!==editing.slug)},'Μετακίνηση άρθρου: '+title.slice(0,60),src);
+    }
     await saveArticles(list=>{
-      if(editing){
+      if(editing&&!moved){
         const a=list.find(x=>x.slug===editing.slug);if(!a)throw new Error('Το άρθρο δεν βρέθηκε (ίσως διαγράφηκε).');
         Object.assign(a,fields);a.img={...a.img,u:imgU,cap:$('cap').value.trim(),au:$('au').value.trim()};
         if(photoData){delete a.img.src;delete a.img.lic}
         if(card)a.card_title=card;else delete a.card_title;
         if(video)a.video={u:video,cap:(a.video&&a.video.cap)||'Το βίντεο'};else delete a.video;
+        if(later){a.pub=now.pub;a.date=now.date;a.date_iso=now.iso}
         return list;
       }
-      slug=uniqueSlug(slug,list);
+      if(moved){const a={...moved,...fields,img:{...moved.img,u:imgU,cap:$('cap').value.trim(),au:$('au').value.trim()},pub:now.pub,date:now.date,date_iso:now.iso};
+        if(photoData){delete a.img.src;delete a.img.lic}
+        if(card)a.card_title=card;else delete a.card_title;
+        if(video)a.video={u:video,cap:(moved.video&&moved.video.cap)||'Το βίντεο'};else delete a.video;
+        return [a,...list.filter(x=>x.slug!==a.slug)]}
+      slug=uniqueSlug(slug,later?[...list,...ARTS]:list);
       if(imgU&&!imgU.includes(slug)){} // το όνομα αρχείου έχει ήδη μοναδικό χρονόσημο
       const order=Math.max(0,...list.filter(x=>x.date_iso===now.iso).map(x=>x.order||0))+1;
       const a={cat:fields.cat,date:now.date,date_iso:now.iso,slug,order,pub:now.pub,title,...(card?{card_title:card}:{}),lead:fields.lead,body,src:fields.src,
         ...(video?{video:{u:video,cap:'Το βίντεο'}}:{}),img:{u:imgU,cap:$('cap').value.trim(),au:$('au').value.trim()}};
       return [a,...list];
-    },(editing?'Διόρθωση άρθρου: ':'Νέο άρθρο: ')+title.slice(0,70));
-    const link='https://skgnews24.gr/arthra/'+slug;
+    },(later?'Προγραμματισμένο άρθρο: ':editing?'Διόρθωση άρθρου: ':'Νέο άρθρο: ')+title.slice(0,70),target);
+    const link='https://skgnews24.gr/arthra/'+slug, whenTxt=later?new Date(now.ms).toLocaleString('el-GR',{timeZone:'Europe/Athens',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     resetForm();
-    say('');const m=$('msg');m.className='on ok';m.innerHTML=`✓ Έγινε! Σε 1–3 λεπτά θα είναι στο <a style="color:#fff;text-decoration:underline" href="${link}" target="_blank" rel="noopener">${link.replace('https://','')}</a>`;
+    say('');const m=$('msg');m.className='on ok';m.innerHTML=later?`✓ Προγραμματίστηκε για ${esc(whenTxt)}. Θα το βρεις στο «Τα άρθρα μου».`:`✓ Έγινε! Σε 1–3 λεπτά θα είναι στο <a style="color:#fff;text-decoration:underline" href="${link}" target="_blank" rel="noopener">${link.replace('https://','')}</a>`;
     window.scrollTo({top:0,behavior:'smooth'});
   }catch(e){say(e.message||String(e),'err')}
   finally{btn.disabled=false}
 };
 
-function resetForm(){$('form').reset();$('au').value='SKG News';photoData=null;editing=null;$('prev').style.display='none';$('photoHint').textContent='Μικραίνει αυτόματα πριν ανέβει.';$('formTitle').textContent='Νέο άρθρο';$('pubBtn').textContent='Δημοσίευση';$('cancelEdit').hidden=true}
+function resetForm(){$('form').reset();$('au').value='SKG News';photoData=null;editing=null;$('prev').style.display='none';$('photoHint').textContent='Μικραίνει αυτόματα πριν ανέβει.';$('formTitle').textContent='Νέο άρθρο';$('pubBtn').textContent='Δημοσίευση';$('cancelEdit').hidden=true;setWhen('now')}
 $('cancelEdit').onclick=()=>{resetForm();say('')};
+let WHEN='now';
+function setWhen(w){WHEN=w;document.querySelectorAll('#when button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));$('laterBox').hidden=w!=='later';if(!editing||!editing._sched)$('pubBtn').textContent=editing?'Αποθήκευση αλλαγών':(w==='later'?'Προγραμματισμός':'Δημοσίευση')}
+$('when').onclick=e=>{const b=e.target.closest('button');if(b)setWhen(b.dataset.w)};
 
 function startEdit(a){
   editing=a;tab('new');
   $('cat').value=a.cat;$('title').value=a.title;$('card').value=a.card_title||'';$('lead').value=a.lead;$('body').value=a.body.join('\n\n');
   $('cap').value=a.img.cap||'';$('au').value=a.img.au||'';$('video').value=(a.video&&a.video.u)||'';$('src').value=(a.src||[]).map(s=>s[0]+' | '+s[1]).join('\n');
   $('prev').src=a.img.u;$('prev').style.display='block';$('photoHint').textContent='Διάλεξε νέα φωτογραφία μόνο αν θες να την αλλάξεις.';
+  setWhen(a._sched?'later':'now');if(a._sched)$('at').value=a.pub.slice(0,16);
   $('formTitle').textContent='Επεξεργασία άρθρου';$('pubBtn').textContent='Αποθήκευση αλλαγών';$('cancelEdit').hidden=false;window.scrollTo({top:0});
 }
 
@@ -301,7 +331,8 @@ async function del(a){
   if(!confirm('Να διαγραφεί οριστικά το άρθρο;\n\n'+a.title))return;
   try{
     say('Διαγραφή…');
-    await saveArticles(list=>list.filter(x=>x.slug!==a.slug),'Διαγραφή άρθρου: '+a.title.slice(0,70));
+    await saveArticles(list=>list.filter(x=>x.slug!==a.slug),'Διαγραφή άρθρου: '+a.title.slice(0,70),a._sched?SCHED:LIVE);
+    if(a._sched){say('Ο προγραμματισμός ακυρώθηκε.','ok');showList();return}
     try{const f=await gh('arthra/'+a.slug+'.html?ref='+BR);await gh('arthra/'+a.slug+'.html',{method:'DELETE',body:JSON.stringify({message:'Διαγραφή σελίδας '+a.slug,branch:BR,sha:f.sha})})}catch(_){}
     say('Το άρθρο διαγράφηκε. Το site ενημερώνεται σε 1–3 λεπτά.','ok');showList();
   }catch(e){say(e.message,'err')}
@@ -312,9 +343,11 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function renderList(){
   const q=$('q').value.trim().toLowerCase();
   const arr=[...ARTS].sort((x,y)=>(y.pub||y.date_iso).localeCompare(x.pub||x.date_iso)).filter(a=>!q||a.title.toLowerCase().includes(q)).slice(0,40);
-  $('items').innerHTML=arr.map((a,i)=>`<div class="item"><img src="${esc(a.img.u)}" alt="" loading="lazy"><div><a href="/arthra/${esc(a.slug)}" target="_blank" rel="noopener"><b>${esc(a.title)}</b></a><small>${esc(a.cat)} · ${esc((a.pub||a.date_iso).slice(0,16).replace('T',' '))}</small>${STATS?`<span class="views">👁 ${fmt(st(a.slug).t)}${st(a.slug).d?` · +${fmt(st(a.slug).d)} σε 24ώρες`:''}</span>`:''}</div><div class="acts"><button class="ghost small" data-e="${esc(a.slug)}">Επεξεργασία</button><button class="ghost small" data-s="${esc(a.slug)}">Στατιστικά</button><button class="ghost small" data-d="${esc(a.slug)}">Διαγραφή</button></div></div>`).join('')||'<p class="hint">Δεν βρέθηκαν άρθρα.</p>';
+  const sch=SCHEDS.filter(a=>!q||a.title.toLowerCase().includes(q)).sort((x,y)=>x.pub.localeCompare(y.pub));
+  const schHtml=sch.length?`<h3 style="margin:18px 0 0;font-size:16px">⏰ Προγραμματισμένα (${sch.length})</h3>`+sch.map(a=>`<div class="item"><img src="${esc(a.img.u)}" alt="" loading="lazy"><div><b>${esc(a.title)}</b><small>${esc(a.cat)}</small><span class="views" style="color:var(--red)">⏰ ${esc(new Date(a.pub).toLocaleString('el-GR',{timeZone:'Europe/Athens',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></div><div class="acts"><button class="ghost small" data-e="${esc(a.slug)}" data-k="s">Επεξεργασία</button><button class="ghost small" data-d="${esc(a.slug)}" data-k="s">Ακύρωση</button></div></div>`).join('')+`<h3 style="margin:22px 0 0;font-size:16px">Δημοσιευμένα</h3>`:'';
+  $('items').innerHTML=schHtml+arr.map((a,i)=>`<div class="item"><img src="${esc(a.img.u)}" alt="" loading="lazy"><div><a href="/arthra/${esc(a.slug)}" target="_blank" rel="noopener"><b>${esc(a.title)}</b></a><small>${esc(a.cat)} · ${esc((a.pub||a.date_iso).slice(0,16).replace('T',' '))}</small>${STATS?`<span class="views">👁 ${fmt(st(a.slug).t)}${st(a.slug).d?` · +${fmt(st(a.slug).d)} σε 24ώρες`:''}</span>`:''}</div><div class="acts"><button class="ghost small" data-e="${esc(a.slug)}">Επεξεργασία</button><button class="ghost small" data-s="${esc(a.slug)}">Στατιστικά</button><button class="ghost small" data-d="${esc(a.slug)}">Διαγραφή</button></div></div>`).join('')||'<p class="hint">Δεν βρέθηκαν άρθρα.</p>';
 }
-$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=ARTS.find(x=>x.slug===(b.dataset.e||b.dataset.s||b.dataset.d));if(!a)return;if(b.dataset.e)startEdit(a);else if(b.dataset.s)insights(a);else del(a)};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=(b.dataset.k==='s'?SCHEDS:ARTS).find(x=>x.slug===(b.dataset.e||b.dataset.s||b.dataset.d));if(!a)return;if(b.dataset.e)startEdit(a);else if(b.dataset.s)insights(a);else del(a)};
 const fmt=n=>(n||0).toLocaleString('el-GR'), st=slug=>(STATS&&STATS.a[slug])||{t:0,d:0,h:0,hours:null};
 async function loadStats(){
   try{
@@ -336,7 +369,7 @@ function insights(a){
 }
 $('iX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('q').oninput=renderList;
-async function showList(){say('Φόρτωση άρθρων…');try{ARTS=(await loadArticles()).list;renderList();say('');loadStats()}catch(e){say(e.message,'err')}}
+async function showList(){say('Φόρτωση άρθρων…');try{const [l,sc]=await Promise.all([loadArticles(),loadArticles(SCHED)]);ARTS=l.list;SCHEDS=sc.list.map(a=>({...a,_sched:true}));renderList();say('');loadStats()}catch(e){say(e.message,'err')}}
 
 function tab(w){try{history.replaceState(null,'',w==='new'?location.pathname:'#'+w)}catch(_){}$('tNew').setAttribute('aria-selected',w==='new');$('tList').setAttribute('aria-selected',w==='list');$('tNl').setAttribute('aria-selected',w==='nl');$('tPop').setAttribute('aria-selected',w==='pop');$('pop').hidden=w!=='pop';if(w==='pop')showPop();$('form').hidden=w!=='new';$('list').hidden=w!=='list';$('nl').hidden=w!=='nl';if(w==='list')showList();if(w==='nl')showNl()}
 $('tNew').onclick=()=>tab('new');$('tList').onclick=()=>tab('list');$('tNl').onclick=()=>tab('nl');$('tPop').onclick=()=>tab('pop');
@@ -347,13 +380,13 @@ async function showPop(){
   try{if(!ARTS.length)ARTS=(await loadArticles()).list;await loadStats();say(STATS?'':'Τα στατιστικά δεν φόρτωσαν.',STATS?undefined:'err');renderPop()}catch(e){say(e.message,'err')}
 }
 function renderPop(){
-  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===POPP));
+  document.querySelectorAll('#popSeg button').forEach(b=>b.classList.toggle('on',b.dataset.p===POPP));
   const lab={h:'την τελευταία ώρα',d:'στο 24ωρο',t:'συνολικά'}[POPP];
   const rows=ARTS.map(a=>({a,v:st(a.slug)[POPP]||0})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,30),mx=rows.length?rows[0].v:1;
   $('popList').innerHTML=rows.length?rows.map((x,i)=>`<div class="pr" data-s="${esc(x.a.slug)}"><span class="n">${i+1}</span><img src="${esc(x.a.img.u)}" alt="" loading="lazy"><div class="m"><b>${esc(x.a.title)}</b><div class="bar" style="width:${Math.max(4,Math.round(x.v/mx*100))}%"></div></div><div class="v">${fmt(x.v)}<small>προβολές</small></div></div>`).join('')
     :`<p class="hint">Δεν υπάρχουν ακόμη προβολές ${lab}.</p>`;
 }
-document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;POPP=b.dataset.p;renderPop()};
+$('popSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;POPP=b.dataset.p;renderPop()};
 $('popList').onclick=e=>{const r=e.target.closest('.pr');if(!r)return;const a=ARTS.find(x=>x.slug===r.dataset.s);if(a)insights(a)};
 /* --- newsletter --- */
 let EP=null;
