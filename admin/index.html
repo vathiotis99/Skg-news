@@ -40,6 +40,18 @@ button:disabled{opacity:.5;cursor:wait}
 .item b{display:block;font-size:15px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .item small{color:var(--soft)}
 .item .acts{display:flex;flex-direction:column;gap:6px;flex:none}
+.views{display:inline-block;margin-top:2px;font-size:14px;font-weight:700;color:var(--ink)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sum div{background:var(--card);border-radius:12px;padding:12px;text-align:center}
+.sum b{display:block;font:800 24px/1.1 system-ui}.sum small{color:var(--soft);font-size:13px}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px #0006}
+dialog::backdrop{background:#000a}
+.ins{padding:18px}
+.ins h3{font:700 18px/1.3 Georgia,serif;margin:0 0 4px}
+.big{font:800 48px/1 system-ui;margin:16px 0 2px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:16px;border-bottom:1px solid var(--line)}
+.bars i{flex:1;background:var(--red);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}
+.axis{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;margin-top:4px}
 .tabs{display:flex;gap:8px;margin-top:8px}
 .tabs button{flex:1}
 .tabs button[aria-selected=false]{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
@@ -124,16 +136,27 @@ a{color:var(--red)}
 
   <section id="list" hidden>
     <h2>Πρόσφατα άρθρα</h2>
+    <div class="sum" id="sum" hidden><div><b id="sD">–</b><small>προβολές 24ώρου</small></div><div><b id="sH">–</b><small>τελευταία ώρα</small></div><div><b id="sT">–</b><small>συνολικά</small></div></div>
+    <label for="q" style="margin-top:14px">Αναζήτηση</label>
     <input id="q" type="search" placeholder="Αναζήτηση τίτλου…">
     <div id="items" class="list"></div>
   </section>
 </section>
+<dialog id="dlg"><div class="ins">
+  <div class="row" style="align-items:flex-start"><h3 id="iT" style="flex:1"></h3><button class="ghost small" id="iX" style="flex:none" aria-label="Κλείσιμο">✕</button></div>
+  <small id="iC" class="hint"></small>
+  <div class="big" id="iN">0</div><small class="hint">συνολικές προβολές</small>
+  <div class="sum"><div><b id="iD">0</b><small>τελευταίο 24ωρο</small></div><div><b id="iH">0</b><small>τελευταία ώρα</small></div><div><b id="iS">–</b><small>θέση στο 24ωρο</small></div></div>
+  <div class="bars" id="iB"></div><div class="axis"><span>πριν 24 ώρες</span><span>τώρα</span></div>
+  <p class="hint" id="iF"></p>
+  <a id="iL" class="hint" target="_blank" rel="noopener">Άνοιγμα άρθρου ↗</a>
+</div></dialog>
 </main>
 
 <script>
 const REPO='vathiotis99/skg-news', BR='main', API='https://api.github.com/repos/'+REPO+'/contents/';
 const $=id=>document.getElementById(id);
-let TOKEN=null, editing=null, photoData=null, ARTS=[];
+let TOKEN=null, editing=null, photoData=null, ARTS=[], STATS=null;
 try{TOKEN=localStorage.getItem('skg_admin_tok')}catch(e){}
 
 function say(t,kind){const m=$('msg');m.textContent=t||'';m.className=t?('on '+(kind||'wait')):'';if(kind==='ok')setTimeout(()=>{if(m.textContent===t)say('')},8000)}
@@ -263,11 +286,31 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function renderList(){
   const q=$('q').value.trim().toLowerCase();
   const arr=[...ARTS].sort((x,y)=>(y.pub||y.date_iso).localeCompare(x.pub||x.date_iso)).filter(a=>!q||a.title.toLowerCase().includes(q)).slice(0,40);
-  $('items').innerHTML=arr.map((a,i)=>`<div class="item"><img src="${esc(a.img.u)}" alt="" loading="lazy"><div><a href="/arthra/${esc(a.slug)}" target="_blank" rel="noopener"><b>${esc(a.title)}</b></a><small>${esc(a.cat)} · ${esc((a.pub||a.date_iso).slice(0,16).replace('T',' '))}</small></div><div class="acts"><button class="ghost small" data-e="${esc(a.slug)}">Επεξεργασία</button><button class="ghost small" data-d="${esc(a.slug)}">Διαγραφή</button></div></div>`).join('')||'<p class="hint">Δεν βρέθηκαν άρθρα.</p>';
+  $('items').innerHTML=arr.map((a,i)=>`<div class="item"><img src="${esc(a.img.u)}" alt="" loading="lazy"><div><a href="/arthra/${esc(a.slug)}" target="_blank" rel="noopener"><b>${esc(a.title)}</b></a><small>${esc(a.cat)} · ${esc((a.pub||a.date_iso).slice(0,16).replace('T',' '))}</small>${STATS?`<span class="views">👁 ${fmt(st(a.slug).t)}${st(a.slug).d?` · +${fmt(st(a.slug).d)} σε 24ώρες`:''}</span>`:''}</div><div class="acts"><button class="ghost small" data-e="${esc(a.slug)}">Επεξεργασία</button><button class="ghost small" data-s="${esc(a.slug)}">Στατιστικά</button><button class="ghost small" data-d="${esc(a.slug)}">Διαγραφή</button></div></div>`).join('')||'<p class="hint">Δεν βρέθηκαν άρθρα.</p>';
 }
-$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=ARTS.find(x=>x.slug===(b.dataset.e||b.dataset.d));if(a)(b.dataset.e?startEdit:del)(a)};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=ARTS.find(x=>x.slug===(b.dataset.e||b.dataset.s||b.dataset.d));if(!a)return;if(b.dataset.e)startEdit(a);else if(b.dataset.s)insights(a);else del(a)};
+const fmt=n=>(n||0).toLocaleString('el-GR'), st=slug=>(STATS&&STATS.a[slug])||{t:0,d:0,h:0,hours:null};
+async function loadStats(){
+  try{
+    const ep=(await (await fetch('/data/poll.json',{cache:'no-store'})).json()).endpoint;if(!ep)return;
+    const j=await (await fetch(ep+'?action=stats&_='+Date.now())).json();if(!j||!j.a)throw 0;
+    STATS=j;let tot=0;for(const k in j.a)tot+=j.a[k].t;
+    $('sD').textContent=fmt(j.site.d);$('sH').textContent=fmt(j.site.h);$('sT').textContent=fmt(tot);$('sum').hidden=false;renderList();
+  }catch(e){STATS=null}
+}
+function insights(a){
+  const x=st(a.slug),h=x.hours||Array(24).fill(0),mx=Math.max(1,...h);
+  $('iT').textContent=a.title;$('iC').textContent=a.cat+' · δημοσίευση '+(a.pub||a.date_iso).slice(0,16).replace('T',' ');
+  $('iN').textContent=fmt(x.t);$('iD').textContent=fmt(x.d);$('iH').textContent=fmt(x.h);
+  const rank=STATS?Object.entries(STATS.a).filter(([,v])=>v.d>0).sort((p,q)=>q[1].d-p[1].d).findIndex(([k])=>k===a.slug):-1;
+  $('iS').textContent=rank>=0?('#'+(rank+1)):'–';
+  $('iB').innerHTML=h.map((v,i)=>`<i style="height:${Math.round(v/mx*100)}%" title="${v} προβολές"></i>`).join('');
+  $('iF').textContent=STATS?('Ενημερώθηκε '+new Date(STATS.at).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})+' · Μετριέται κάθε άνοιγμα του άρθρου.'):'Τα στατιστικά δεν είναι ακόμη διαθέσιμα (χρειάζεται ενημέρωση του Apps Script).';
+  $('iL').href='/arthra/'+a.slug;$('dlg').showModal();
+}
+$('iX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('q').oninput=renderList;
-async function showList(){say('Φόρτωση άρθρων…');try{ARTS=(await loadArticles()).list;renderList();say('')}catch(e){say(e.message,'err')}}
+async function showList(){say('Φόρτωση άρθρων…');try{ARTS=(await loadArticles()).list;renderList();say('');loadStats()}catch(e){say(e.message,'err')}}
 
 function tab(w){$('tNew').setAttribute('aria-selected',w==='new');$('tList').setAttribute('aria-selected',w==='list');$('form').hidden=w!=='new';$('list').hidden=w!=='list';if(w==='list')showList()}
 $('tNew').onclick=()=>tab('new');$('tList').onclick=()=>tab('list');

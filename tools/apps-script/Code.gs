@@ -33,10 +33,53 @@ function hit_(slug) {
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     var sh = sheet_('Views', ['Ώρα', 'Άρθρο']);
+    if (totals_().getLastRow() < 2) seedTotals_(sh);
     sh.appendRow([new Date(), slug]);
-    if (sh.getLastRow() > 6000) sh.deleteRows(2, 2000); // κρατάμε μόνο τις πρόσφατες
+    if (sh.getLastRow() > 25000) sh.deleteRows(2, 5000); // κρατάμε μόνο τις πρόσφατες (τα σύνολα μένουν στο ViewTotals)
+    bump_(slug);
   } finally { lock.releaseLock(); }
   return out_({ ok: true });
+}
+// ---- Στατιστικά: συνολικές προβολές ανά άρθρο (δεν σβήνονται ποτέ) ----
+function totals_() { return sheet_('ViewTotals', ['Άρθρο', 'Προβολές']); }
+function seedTotals_(views) {
+  var last = views.getLastRow(), counts = {};
+  if (last > 1) views.getRange(2, 2, last - 1, 1).getValues().forEach(function (r) { if (r[0]) counts[r[0]] = (counts[r[0]] || 0) + 1; });
+  var rows = Object.keys(counts).map(function (k) { return [k, counts[k]]; });
+  if (rows.length) totals_().getRange(2, 1, rows.length, 2).setValues(rows);
+}
+function bump_(slug) {
+  var sh = totals_(), cache = CacheService.getScriptCache(), key = 'row:' + slug, row = +cache.get(key) || 0;
+  if (row && sh.getRange(row, 1).getValue() !== slug) row = 0;
+  if (!row) { var f = sh.getRange('A:A').createTextFinder(slug).matchEntireCell(true).findNext(); row = f ? f.getRow() : 0; }
+  if (!row) { sh.appendRow([slug, 0]); row = sh.getLastRow(); }
+  var c = sh.getRange(row, 2); c.setValue((+c.getValue() || 0) + 1);
+  cache.put(key, String(row), 21600);
+}
+function stats_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('stats');
+  if (c) return ContentService.createTextOutput(c).setMimeType(ContentService.MimeType.JSON);
+  var res = { a: {}, site: { d: 0, h: 0, hours: [] } }, now = Date.now(), H = 3600 * 1000;
+  for (var i = 0; i < 24; i++) res.site.hours.push(0);
+  var t = totals_(), tl = t.getLastRow();
+  if (tl > 1) t.getRange(2, 1, tl - 1, 2).getValues().forEach(function (r) { if (r[0]) res.a[r[0]] = { t: +r[1] || 0, d: 0, h: 0, hours: null }; });
+  var v = sheet_('Views', ['Ώρα', 'Άρθρο']), vl = v.getLastRow();
+  if (vl > 1) {
+    var start = Math.max(2, vl - 24999), rows = v.getRange(start, 1, vl - start + 1, 2).getValues();
+    rows.forEach(function (r) {
+      if (!(r[0] instanceof Date)) return;
+      var age = now - r[0].getTime(); if (age > 24 * H || age < 0) return;
+      var x = res.a[r[1]] || (res.a[r[1]] = { t: 0, d: 0, h: 0, hours: null }), b = 23 - Math.floor(age / H);
+      x.d++; res.site.d++;
+      if (age < H) { x.h++; res.site.h++; }
+      if (!x.hours) { x.hours = []; for (var j = 0; j < 24; j++) x.hours.push(0); }
+      x.hours[b]++; res.site.hours[b]++;
+    });
+  }
+  res.at = new Date().toISOString();
+  var json = JSON.stringify(res);
+  try { cache.put('stats', json, 60); } catch (e) {}
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 function top_() {
   var cache = CacheService.getScriptCache(), c = cache.get('top');
@@ -59,6 +102,7 @@ function doGet(e) {
   if (p.action === 'subscribe') return subscribe_(p);
   if (p.action === 'unsub') return unsub_(p);
   if (p.action === 'top') return top_();
+  if (p.action === 'stats') return stats_();
   if (p.action !== 'vote') return out_(results_());
   var email = String(p.email || '').trim().toLowerCase();
   var choice = String(p.choice || '');
