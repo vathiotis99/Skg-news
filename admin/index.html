@@ -161,6 +161,7 @@ a{color:var(--red)}
 </section>
 <section id="pop" hidden>
     <h2>Δημοφιλή άρθρα</h2>
+    <div class="sum" style="margin-bottom:14px"><div><b id="pT">–</b><small>προβολές σήμερα</small></div><div><b id="pH">–</b><small>τελευταία ώρα</small></div><div><b id="pA">–</b><small>συνολικά</small></div></div>
     <div class="seg" id="popSeg" role="group" aria-label="Περίοδος"><button data-p="h">Τελευταία ώρα</button><button data-p="d" class="on">24ωρο</button><button data-p="t">Συνολικά</button></div>
     <div id="popList"></div>
   </section>
@@ -418,6 +419,10 @@ async function showPop(){
   try{if(!ARTS.length)ARTS=(await loadArticles()).list;await loadStats();say(STATS?'':'Τα στατιστικά δεν φόρτωσαν.',STATS?undefined:'err');renderPop()}catch(e){say(e.message,'err')}
 }
 function renderPop(){
+  if(STATS){const hr=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Athens',hour:'2-digit',hourCycle:'h23'}).format(new Date());
+    const hs=STATS.site.hours||[];let today=0;for(let i=Math.max(0,hs.length-1-hr);i<hs.length;i++)today+=hs[i]||0;
+    let tot=0;for(const k in STATS.a)tot+=STATS.a[k].t||0;
+    $('pT').textContent=fmt(today);$('pH').textContent=fmt(STATS.site.h);$('pA').textContent=fmt(tot)}
   document.querySelectorAll('#popSeg button').forEach(b=>b.classList.toggle('on',b.dataset.p===POPP));
   const lab={h:'την τελευταία ώρα',d:'στο 24ωρο',t:'συνολικά'}[POPP];
   const rows=ARTS.map(a=>({a,v:st(a.slug)[POPP]||0})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,30),mx=rows.length?rows[0].v:1;
