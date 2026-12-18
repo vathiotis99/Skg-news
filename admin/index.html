@@ -53,7 +53,7 @@ dialog::backdrop{background:#000a}
 .bars i{flex:1;background:var(--red);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}
 .axis{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;margin-top:4px}
 .tabs{display:flex;gap:8px;margin-top:8px}
-.tabs button{flex:1}
+.tabs button{flex:1;padding:0 8px;font-size:16px}
 .tabs button[aria-selected=false]{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 [hidden]{display:none!important}
 a{color:var(--red)}
@@ -87,6 +87,7 @@ a{color:var(--red)}
   <div class="tabs" role="tablist">
     <button role="tab" id="tNew" aria-selected="true">Νέο άρθρο</button>
     <button role="tab" id="tList" aria-selected="false">Τα άρθρα μου</button>
+    <button role="tab" id="tNl" aria-selected="false">Newsletter</button>
   </div>
 
   <form id="form" autocomplete="off">
@@ -142,6 +143,18 @@ a{color:var(--red)}
     <div id="items" class="list"></div>
   </section>
 </section>
+<section id="nl" hidden>
+    <h2>Newsletter</h2>
+    <div class="sum"><div><b id="nA">–</b><small>ενεργοί συνδρομητές</small></div><div><b id="nU">–</b><small>διαγραφές</small></div><div><b id="nQ">–</b><small>email που μένουν σήμερα</small></div></div>
+    <div class="card"><b>Αυτόματη αποστολή:</b> κάθε μέρα στις 8:00 με τα άρθρα του τελευταίου 24ώρου.<p class="hint" id="nLast" style="margin-bottom:0"></p></div>
+    <label for="nlTest">Δοκιμαστικό email</label>
+    <div class="row"><input id="nlTest" type="email" placeholder="το email σου" autocomplete="email"><button id="nlTestBtn" class="ghost" style="flex:none">Στείλε δοκιμή</button></div>
+    <p class="hint">Στέλνει το newsletter μόνο σε εσένα, για να δεις πώς φαίνεται.</p>
+    <button id="nlSend" class="wide">Αποστολή τώρα σε όλους</button>
+    <p class="hint">Στέλνει αμέσως τα άρθρα του 24ώρου σε όλους τους ενεργούς συνδρομητές (επιπλέον της αυτόματης στις 8:00).</p>
+    <h2>Συνδρομητές</h2>
+    <div id="nlList"></div>
+  </section>
 <dialog id="dlg"><div class="ins">
   <div class="row" style="align-items:flex-start"><h3 id="iT" style="flex:1"></h3><button class="ghost small" id="iX" style="flex:none" aria-label="Κλείσιμο">✕</button></div>
   <small id="iC" class="hint"></small>
@@ -312,8 +325,31 @@ $('iX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg')
 $('q').oninput=renderList;
 async function showList(){say('Φόρτωση άρθρων…');try{ARTS=(await loadArticles()).list;renderList();say('');loadStats()}catch(e){say(e.message,'err')}}
 
-function tab(w){$('tNew').setAttribute('aria-selected',w==='new');$('tList').setAttribute('aria-selected',w==='list');$('form').hidden=w!=='new';$('list').hidden=w!=='list';if(w==='list')showList()}
-$('tNew').onclick=()=>tab('new');$('tList').onclick=()=>tab('list');
+function tab(w){try{history.replaceState(null,'',w==='new'?location.pathname:'#'+w)}catch(_){}$('tNew').setAttribute('aria-selected',w==='new');$('tList').setAttribute('aria-selected',w==='list');$('tNl').setAttribute('aria-selected',w==='nl');$('form').hidden=w!=='new';$('list').hidden=w!=='list';$('nl').hidden=w!=='nl';if(w==='list')showList();if(w==='nl')showNl()}
+$('tNew').onclick=()=>tab('new');$('tList').onclick=()=>tab('list');$('tNl').onclick=()=>tab('nl');
+/* --- newsletter --- */
+let EP=null;
+async function ep(){if(!EP)EP=(await (await fetch('/data/poll.json',{cache:'no-store'})).json()).endpoint;return EP}
+async function nlCall(action,extra){
+  const r=await fetch(await ep(),{method:'POST',body:JSON.stringify({tok:TOKEN,action,...(extra||{})})});
+  const j=await r.json();if(j.error==='auth')throw new Error('Το Apps Script δεν αναγνώρισε το κλειδί σου.');if(j.error)throw new Error('Σφάλμα: '+j.error);return j;
+}
+async function showNl(){
+  say('Φόρτωση newsletter…');
+  try{
+    const j=await nlCall('nl_stats');
+    $('nA').textContent=fmt(j.active);$('nU').textContent=fmt(j.unsub);$('nQ').textContent=fmt(j.quota);
+    $('nLast').textContent=j.last?('Τελευταία αποστολή: '+new Date(j.last.at).toLocaleString('el-GR',{dateStyle:'short',timeStyle:'short'})+' σε '+j.last.sent+' συνδρομητές.'):'Δεν έχει γίνει ακόμη αποστολή.';
+    $('nlList').innerHTML=j.list.length?j.list.map(x=>`<div class="item"><div><b>${esc(x.e)}</b><small>${esc(new Date(x.d).toLocaleDateString('el-GR'))} · ${x.s==='ενεργό'?'ενεργός':'διαγράφηκε'}</small></div>${x.s==='ενεργό'?`<button class="ghost small" data-rm="${esc(x.e)}">Αφαίρεση</button>`:''}</div>`).join(''):'<p class="hint">Δεν υπάρχουν ακόμη συνδρομητές. Η φόρμα εγγραφής υπάρχει σε όλες τις σελίδες του site.</p>';
+    say('');
+  }catch(e){say(e.message||'Δεν φόρτωσε το newsletter.','err')}
+}
+try{$('nlTest').value=localStorage.getItem('skg_admin_email')||''}catch(_){}
+$('nlTestBtn').onclick=async()=>{const em=$('nlTest').value.trim();if(!em){$('nlTest').focus();return}try{localStorage.setItem('skg_admin_email',em)}catch(_){}
+  $('nlTestBtn').disabled=true;say('Αποστολή δοκιμής…');try{await nlCall('nl_test',{email:em});say('✓ Στάλθηκε στο '+em+'. Δες τα εισερχόμενα (ή τα ανεπιθύμητα).','ok')}catch(e){say(e.message,'err')}finally{$('nlTestBtn').disabled=false}};
+$('nlSend').onclick=async()=>{if(!confirm('Να σταλεί τώρα το newsletter σε όλους τους ενεργούς συνδρομητές;'))return;
+  $('nlSend').disabled=true;say('Αποστολή σε όλους…');try{const j=await nlCall('nl_send');say(j.sent?('✓ Στάλθηκε σε '+j.sent+' συνδρομητές.'):'Δεν στάλθηκε: δεν υπάρχουν άρθρα του 24ώρου ή συνδρομητές.',j.sent?'ok':'err');showNl()}catch(e){say(e.message,'err')}finally{$('nlSend').disabled=false}};
+$('nlList').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b||!confirm('Αφαίρεση του '+b.dataset.rm+' από το newsletter;'))return;try{await nlCall('nl_remove',{email:b.dataset.rm});showNl()}catch(x){say(x.message,'err')}};
 
 /* --- σύνδεση --- */
 async function enter(){
@@ -321,7 +357,7 @@ async function enter(){
     const r=await fetch('https://api.github.com/repos/'+REPO,{headers:{'Authorization':'Bearer '+TOKEN,'Accept':'application/vnd.github+json'}});
     if(!r.ok)throw new Error(r.status===401?'Το κλειδί δεν ισχύει ή έληξε.':'Το κλειδί δεν έχει πρόσβαση στο skg-news.');
     const j=await r.json();if(j.permissions&&!j.permissions.push)throw new Error('Το κλειδί δεν έχει δικαίωμα εγγραφής (Contents: Read and write).');
-    $('login').hidden=true;$('app').hidden=false;$('logout').hidden=false;say('');
+    $('login').hidden=true;$('app').hidden=false;$('logout').hidden=false;say('');const h=location.hash.slice(1);if(h==='list'||h==='nl')tab(h);
   }catch(e){TOKEN=null;try{localStorage.removeItem('skg_admin_tok')}catch(_){}$('login').hidden=false;$('app').hidden=true;say(e.message,'err')}
 }
 $('loginBtn').onclick=()=>{TOKEN=$('tok').value.trim();if(!TOKEN)return;try{localStorage.setItem('skg_admin_tok',TOKEN)}catch(_){}$('tok').value='';say('Έλεγχος…');enter()};

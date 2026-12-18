@@ -175,10 +175,10 @@ function dailyNewsletter() {
   var since = Date.now() - 24 * 3600 * 1000;
   arts = arts.filter(function (a) { return a.pub && new Date(a.pub).getTime() >= since; })
              .sort(function (a, b) { return new Date(b.pub) - new Date(a.pub); }).slice(0, 10);
-  if (!arts.length) return;
+  if (!arts.length) return 0;
   var items = arts.map(function (a, i) {
     var u = SITE + '/arthra/' + a.slug;
-    return (i === 0 ? '<a href="' + u + '"><img src="' + a.img.u + '" style="width:100%;border-radius:10px;display:block" alt=""></a>' : '') +
+    return (i === 0 ? '<a href="' + u + '"><img src="' + (/^https?:/.test(a.img.u) ? a.img.u : SITE + a.img.u) + '" style="width:100%;border-radius:10px;display:block" alt=""></a>' : '') +
       '<div style="padding:14px 0;border-bottom:1px solid #eee"><div style="color:#d4231b;font-size:12px;font-weight:700;text-transform:uppercase">' + a.cat + '</div>' +
       '<a href="' + u + '" style="color:#111;text-decoration:none;font-size:' + (i === 0 ? 22 : 17) + 'px;font-weight:700;line-height:1.3">' + a.title + '</a>' +
       (i < 3 ? '<p style="margin:6px 0 0;color:#555;font-size:14px">' + a.lead + '</p>' : '') + '</div>';
@@ -191,9 +191,67 @@ function dailyNewsletter() {
     try { MailApp.sendEmail({ to: rows[i][1], name: 'SKG News', subject: subject, htmlBody: shell_('<h2 style="margin:0 0 6px">Οι ειδήσεις της ημέρας</h2>' + items, rows[i][1]) }); sent++; } catch (e) {}
   }
   Logger.log('Στάλθηκαν: ' + sent);
+  PropertiesService.getScriptProperties().setProperty('NL_LAST', JSON.stringify({ at: new Date().toISOString(), sent: sent, title: arts[0].title }));
+  return sent;
 }
 // Τρέξτε μία φορά από τον editor: στήνει την καθημερινή αποστολή στις 8:00 (ώρα Ελλάδας).
 function setupNewsletter() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyNewsletter') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('dailyNewsletter').timeBased().atHour(8).everyDays(1).inTimezone('Europe/Athens').create();
+}
+
+// ---- Διαχείριση (από skgnews24.gr/admin) ----
+// Ο διαχειριστής ταυτοποιείται με το ίδιο κλειδί GitHub που χρησιμοποιεί η σελίδα /admin.
+var REPO = 'vathiotis99/skg-news';
+function isAdmin_(tok) {
+  if (!tok || tok.length > 300) return false;
+  var cache = CacheService.getScriptCache(), key = 'adm:' + hash_('gh:' + tok).slice(0, 32);
+  if (cache.get(key) === '1') return true;
+  try {
+    var r = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO, { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return false;
+    var ok = !!(JSON.parse(r.getContentText()).permissions || {}).push;
+    if (ok) cache.put(key, '1', 600);
+    return ok;
+  } catch (e) { return false; }
+}
+function doPost(e) {
+  var p = {}; try { p = JSON.parse(e.postData.contents); } catch (x) {}
+  if (!isAdmin_(String(p.tok || ''))) return out_({ error: 'auth' });
+  if (p.action === 'nl_stats') {
+    var rows = subs_().getDataRange().getValues().slice(1), list = rows.map(function (r) {
+      return { e: r[1], d: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), s: r[3] };
+    }).reverse();
+    var last = null; try { last = JSON.parse(PropertiesService.getScriptProperties().getProperty('NL_LAST') || 'null'); } catch (x) {}
+    return out_({ ok: true, active: list.filter(function (x) { return x.s === 'ενεργό'; }).length, unsub: list.filter(function (x) { return x.s !== 'ενεργό'; }).length,
+      list: list, last: last, quota: MailApp.getRemainingDailyQuota() });
+  }
+  if (p.action === 'nl_test') {
+    var to = String(p.email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return out_({ error: 'email' });
+    return out_({ ok: true, sent: sendDigest_([to]) });
+  }
+  if (p.action === 'nl_send') return out_({ ok: true, sent: dailyNewsletter() || 0 });
+  if (p.action === 'nl_remove') {
+    var em = String(p.email || '').trim().toLowerCase(), sh = subs_(), data = sh.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) if (data[i][1] === em) sh.getRange(i + 1, 4).setValue('διαγραφή');
+    return out_({ ok: true });
+  }
+  return out_({ error: 'action' });
+}
+// Δοκιμαστικό: στέλνει το σημερινό newsletter μόνο στις διευθύνσεις που δίνονται.
+function sendDigest_(emails) {
+  var arts = JSON.parse(UrlFetchApp.fetch(SITE + '/data/articles.json?' + Date.now()).getContentText());
+  arts = arts.filter(function (a) { return a.pub; }).sort(function (a, b) { return new Date(b.pub) - new Date(a.pub); }).slice(0, 10);
+  var items = arts.map(function (a, i) {
+    var u = SITE + '/arthra/' + a.slug, img = /^https?:/.test(a.img.u) ? a.img.u : SITE + a.img.u;
+    return (i === 0 ? '<a href="' + u + '"><img src="' + img + '" style="width:100%;border-radius:10px;display:block" alt=""></a>' : '') +
+      '<div style="padding:14px 0;border-bottom:1px solid #eee"><div style="color:#d4231b;font-size:12px;font-weight:700;text-transform:uppercase">' + a.cat + '</div>' +
+      '<a href="' + u + '" style="color:#111;text-decoration:none;font-size:' + (i === 0 ? 22 : 17) + 'px;font-weight:700;line-height:1.3">' + a.title + '</a>' +
+      (i < 3 ? '<p style="margin:6px 0 0;color:#555;font-size:14px">' + a.lead + '</p>' : '') + '</div>';
+  }).join(''), n = 0;
+  emails.forEach(function (to) {
+    MailApp.sendEmail({ to: to, name: 'SKG News', subject: '[Δοκιμή] SKG News: ' + arts[0].title, htmlBody: shell_('<h2 style="margin:0 0 6px">Οι ειδήσεις της ημέρας</h2>' + items, to) }); n++;
+  });
+  return n;
 }
