@@ -6,7 +6,7 @@
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .opts{display:grid;gap:10px;border:0;padding:0;margin:0}
 .opt{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:56px}
-.opt:has(input:checked){border-color:var(--ink)}.opt input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.opt:has(input:checked){border-color:var(--ink)}.opt input{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin:0;flex:none;border:2px solid var(--soft);border-radius:50%;background:transparent;display:grid;place-content:center;cursor:pointer}.opt input::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--red);transform:scale(0);transition:transform .12s}.opt input:checked{border-color:var(--red)}.opt input:checked::before{transform:scale(1)}.opt input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .opt i{width:12px;height:12px;border-radius:50%;flex:none}.opt b{font-size:17px}.opt b{flex:1}.opt small{color:var(--soft);font-size:14px;text-align:right;overflow-wrap:anywhere}
 .fm{display:grid;gap:12px;margin-top:16px}.fm label.em{display:grid;gap:6px;font-weight:700}
 .fm input[type=email]{font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:48px}
@@ -20,7 +20,7 @@
 </style>
 <main class="wrap pw"><span class="kick">Ψηφοφορία αναγνωστών</span><h1>Αν γίνονταν σήμερα εκλογές, ποιο κόμμα θα ψηφίζατε;</h1>
 <p class="note">Διαδικτυακή ψηφοφορία των αναγνωστών του SKG News. <b>Δεν αποτελεί δημοσκόπηση</b> και δεν είναι αντιπροσωπευτική του εκλογικού σώματος. Μία ψήφος ανά email. Η σειρά των κομμάτων εμφανίζεται τυχαία.</p>
-<div class="count"><b id="tot">–</b><span>αναγνώστες έχουν ήδη ψηφίσει</span></div>
+<div class="count"><b id="tot">–</b><span id="totl">αναγνώστες έχουν ήδη ψηφίσει</span></div>
 <div class="grid">
 <form id="pf" novalidate><fieldset class="opts" id="opts"><legend style="position:absolute;left:-9999px">Επιλογή κόμματος</legend></fieldset>
 <div class="fm"><label class="em" for="pe">Το email σας (για να μετρήσει η ψήφος σας)<input id="pe" type="email" required autocomplete="email" placeholder="onoma@email.gr"></label>
@@ -36,7 +36,7 @@ const $=id=>document.getElementById(id);
 const opts=[...P].sort(()=>Math.random()-.5);
 $('opts').insertAdjacentHTML('beforeend',opts.map(p=>`<label class="opt" for="o-${p.id}"><input type="radio" name="c" id="o-${p.id}" value="${p.id}"><i style="background:${p.c}"></i><b>${p.n}</b><small>${p.l}</small></label>`).join(''));
 const draw=r=>{
- const tot=(r&&r.total)||0;$('tot').textContent=tot.toLocaleString('el-GR');
+ const tot=(r&&r.total)||0;$('tot').textContent=tot.toLocaleString('el-GR');$('totl').textContent=tot===1?'αναγνώστης έχει ήδη ψηφίσει':'αναγνώστες έχουν ήδη ψηφίσει';
  let a=-Math.PI/2,h='';
  const rows=P.map(p=>({...p,v:(r&&r.counts&&r.counts[p.id])||0})).sort((x,y)=>y.v-x.v);
  if(!tot){h='<circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="36"/><text x="100" y="106" text-anchor="middle" font-size="14" fill="currentColor">Καμία ψήφος ακόμα</text>'}
