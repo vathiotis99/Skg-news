@@ -217,7 +217,7 @@ def _video(a):
     if fb:
         _fu=f"https://www.facebook.com/reel/{fb.group(1)}"
         emb="https://www.facebook.com/plugins/video.php?href="+_up.quote(_fu,safe="")+"&show_text=false"
-        cap=f'<figcaption>{E(v.get("cap",""))} · <a href="{_fu}" rel="noopener" target="_blank">Δείτε το στο Facebook</a></figcaption>'
+        cap=f'<figcaption>{E(v.get("cap",""))}</figcaption>'
         return f'<figure class="hero vid"><iframe src="{emb}" title="{E(v.get("cap","Βίντεο"))}" loading="lazy" allowfullscreen scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" style="width:100%;max-width:400px;aspect-ratio:9/16;border:0;border-radius:12px;display:block;margin:0 auto;background:#000"></iframe>{cap}</figure>'
     m=_re.search(r"instagram\.com/(?:[\w.]+/)?(reel|p)/([\w-]+)",v.get("u",""))
     if not m: return ""
