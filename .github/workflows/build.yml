@@ -19,6 +19,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Εικόνες Facebook
+        run: |
+          pip install --quiet pillow
+          python3 tools/make_fb_card.py --days 2 || echo "fb cards: σφάλμα, συνεχίζουμε"
       - name: Build
         env:
           PYTHONDONTWRITEBYTECODE: '1'
