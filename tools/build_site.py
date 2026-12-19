@@ -104,10 +104,13 @@ def head(title,desc,root,img=None,url=None,typ="website",extra=""):
 </head>
 <body>
 '''
+import sys as _xs; _xs.path.insert(0,f'{OUT}/tools')
+from extra_pages import xmas_on as _xmas_on, XMAS_END as _XEND, build_xmas, build_steile
+_XMN=(f'<a href="/xristougenna" class="xmn" data-until="{_XEND.isoformat()}" style="color:var(--red)">🎄 Γιορτές</a>' if _xmas_on() else '')
 def header(root):
     return f'''<header class="top"><div class="wrap">
 <div class="bar"><span style="display:flex;align-items:center;gap:12px"><a class="logo" href="/">SKG <b>News</b></a><a class="fb" href="https://www.facebook.com/skgnews24.gr" target="_blank" rel="noopener" aria-label="Το SKG News στο Facebook" title="Ακολουθήστε μας στο Facebook"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19.5v-6.1h2.1l.3-2.4h-2.4V9.5c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.1 1.1-3.1 3.2V11H8.8v2.4h2.1v6.1z" fill="#fff"/></svg></a></span><span class="date" id="today"></span></div>
-<nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/oikonomia">Οικονομία</a><a href="/omogeneia">Ομογένεια</a><a href="/diethni">Διεθνή</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a><a href="/psifoforia">Ψηφοφορία</a><a href="/newsletter">Newsletter</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
+<nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/oikonomia">Οικονομία</a><a href="/omogeneia">Ομογένεια</a><a href="/diethni">Διεθνή</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a>{_XMN}<a href="/psifoforia">Ψηφοφορία</a><a href="/newsletter">Newsletter</a><a href="/steile">Στείλε είδηση</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
 </div></header>
 '''
 import datetime as _dt
@@ -138,10 +141,10 @@ def footer(root):
 <script>{{const f=document.getElementById('nlf');if(f){{f.onsubmit=e=>{{e.preventDefault();const m=f.querySelector('.nlm'),em=f.email.value.trim();
 if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(em)){{m.textContent='Γράψτε ένα έγκυρο email.';return}}if(!f.consent.checked){{m.textContent='Τσεκάρετε τη συγκατάθεση για να γραφτείτε.';return}}
 m.textContent='Γίνεται εγγραφή...';fetch({json.dumps(_NLEP)}+'?action=subscribe&consent=1&email='+encodeURIComponent(em)).then(r=>r.json()).then(r=>{{m.textContent=r.ok?(r.already?'Είστε ήδη εγγεγραμμένος/η. Ευχαριστούμε!':'Έτοιμο! Θα λάβετε ένα email καλωσορίσματος.'):'Κάτι πήγε στραβά, δοκιμάστε ξανά.';if(r.ok)f.reset()}}).catch(()=>m.textContent='Κάτι πήγε στραβά, δοκιμάστε ξανά.')}}}}}}</script>
-<script>document.querySelectorAll('.cmp').forEach(d=>{{if(Date.now()>Date.parse(d.dataset.until)){{d.remove();const f=d.nextElementSibling;if(f&&f.classList.contains('cmpf'))f.hidden=false}}}})</script>
+<script>document.querySelectorAll('.xmn').forEach(a=>{{if(Date.now()>=Date.parse(a.dataset.until))a.remove()}})</script><script>document.querySelectorAll('.cmp').forEach(d=>{{if(Date.now()>Date.parse(d.dataset.until)){{d.remove();const f=d.nextElementSibling;if(f&&f.classList.contains('cmpf'))f.hidden=false}}}})</script>
 <footer><div class="wrap">
 <div><span class="logo">SKG <b>News</b></span><p>Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα. Τα άρθρα μας γράφονται από τη σύνταξη του SKG News.</p></div>
-<div class="fl"><a href="/politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="https://www.facebook.com/skgnews24.gr" target="_blank" rel="noopener">Facebook</a><a href="/sxetika">Ποιοι είμαστε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
+<div class="fl"><a href="/politiki">Πολιτική</a><a href="/diafimisi">Διαφημιστείτε</a><a href="/steile">Στείλε την είδησή σου</a><a href="https://www.facebook.com/skgnews24.gr" target="_blank" rel="noopener">Facebook</a><a href="/sxetika">Ποιοι είμαστε</a><a href="/aporrito">Πολιτική απορρήτου</a></div>
 </div></footer>
 <script>
 {{try{{const n=document.querySelector('nav[aria-label="Κατηγορίες"]');if(n){{let p=location.pathname.replace(/\\.html$/,'').replace(/\\/$/,'');
@@ -315,6 +318,8 @@ for cname,cid in CATID.items():
 import sys; sys.path.insert(0,f'{OUT}/tools')
 from poll_page import build_poll
 build_poll(OUT,head,header,footer)
+_XON=build_xmas(OUT,head,header,footer,E)
+build_steile(OUT,head,header,footer,E)
 
 # ---- advertising page
 adp=head("Διαφήμιση | SKG News","Διαφημιστείτε στο SKG News: banner, θέσεις στα άρθρα και χορηγούμενα βίντεο.","")+header("")+'''<style>
@@ -359,7 +364,7 @@ pp=head("Πολιτική απορρήτου | SKG News","Πολιτική απ�
 <p>Το SKG News σέβεται την ιδιωτικότητα των επισκεπτών του. Η σελίδα αυτή εξηγεί ποια στοιχεία μπορεί να συλλέγονται όταν επισκέπτεστε το skgnews24.gr.</p>
 <h2>Στοιχεία που συλλέγουμε</h2><p>Δεν απαιτείται εγγραφή για να διαβάσετε το site. Προσωπικά στοιχεία συλλέγουμε μόνο όταν τα δίνετε εσείς (newsletter, φόρμα επικοινωνίας, ψηφοφορία). Ο πάροχος φιλοξενίας μπορεί να καταγράφει τεχνικά στοιχεία πρόσβασης (π.χ. διεύθυνση IP, τύπο συσκευής) για λόγους ασφάλειας και λειτουργίας.</p>
 <h2>Cookies και διαφημίσεις</h2><p>Στο μέλλον το site μπορεί να προβάλλει διαφημίσεις μέσω τρίτων, όπως το Google AdSense. Οι πάροχοι αυτοί, συμπεριλαμβανομένης της Google, μπορεί να χρησιμοποιούν cookies για να προβάλλουν διαφημίσεις με βάση προηγούμενες επισκέψεις σας σε αυτό ή άλλα sites. Μπορείτε να απενεργοποιήσετε τις εξατομικευμένες διαφημίσεις από τις Ρυθμίσεις διαφημίσεων της Google.</p>
-<h2>Φόρμα επικοινωνίας</h2><p>Όταν συμπληρώνετε τη φόρμα στη σελίδα «Διαφήμιση», τα στοιχεία που δίνετε (όνομα, επιχείρηση, τηλέφωνο, email, μήνυμα) αποστέλλονται μέσω της υπηρεσίας FormSubmit στη σύνταξη, μόνο για να απαντήσουμε στο αίτημά σας.</p><h2>Ψηφοφορία αναγνωστών</h2><p>Στην ψηφοφορία ζητάμε το email σας μόνο για να μετρήσει μία ψήφος ανά άτομο. Μαζί με την ψήφο αποθηκεύουμε μόνο έναν κρυπτογραφημένο κωδικό (hash) του email, όχι το ίδιο το email. Το email αποθηκεύεται χωριστά, χωρίς την ψήφο, μόνο αν επιλέξετε να λαμβάνετε τα νέα μας. Τα στοιχεία αποθηκεύονται σε υπηρεσίες της Google. Για διαγραφή ή ερωτήσεις επικοινωνήστε μαζί μας μέσω της φόρμας στη σελίδα «Διαφήμιση».</p><h2>Καιρός</h2><p>Για να δείχνουμε τον καιρό της περιοχής σας, η σελίδα ζητά από την υπηρεσία BigDataCloud μια κατά προσέγγιση τοποθεσία (πόλη) με βάση τη διεύθυνση IP σας και από την υπηρεσία Open-Meteo την πρόγνωση για αυτή. Δεν αποθηκεύουμε την τοποθεσία σας.</p><h2>Σύνδεσμοι προς άλλα sites</h2><p>Τα άρθρα μας περιέχουν συνδέσμους προς τις πηγές τους. Δεν ευθυνόμαστε για την πολιτική απορρήτου των sites αυτών.</p>
+<h2>Φόρμα επικοινωνίας</h2><p>Όταν συμπληρώνετε τη φόρμα στη σελίδα «Διαφήμιση», τα στοιχεία που δίνετε (όνομα, επιχείρηση, τηλέφωνο, email, μήνυμα) αποστέλλονται μέσω της υπηρεσίας FormSubmit στη σύνταξη, μόνο για να απαντήσουμε στο αίτημά σας.</p><h2>Ειδήσεις από αναγνώστες</h2><p>Όταν μας στέλνετε είδηση από τη σελίδα «Στείλε την είδησή σου», τα στοιχεία σας (όνομα αν το δώσετε, email ή τηλέφωνο, περιοχή, περιγραφή και φωτογραφία) αποστέλλονται μέσω της υπηρεσίας FormSubmit στη σύνταξη. Τα χρησιμοποιούμε μόνο για να ελέγξουμε την είδηση και να επικοινωνήσουμε μαζί σας· δεν δημοσιεύουμε τα στοιχεία επικοινωνίας σας.</p><h2>Ψηφοφορία αναγνωστών</h2><p>Στην ψηφοφορία ζητάμε το email σας μόνο για να μετρήσει μία ψήφος ανά άτομο. Μαζί με την ψήφο αποθηκεύουμε μόνο έναν κρυπτογραφημένο κωδικό (hash) του email, όχι το ίδιο το email. Το email αποθηκεύεται χωριστά, χωρίς την ψήφο, μόνο αν επιλέξετε να λαμβάνετε τα νέα μας. Τα στοιχεία αποθηκεύονται σε υπηρεσίες της Google. Για διαγραφή ή ερωτήσεις επικοινωνήστε μαζί μας μέσω της φόρμας στη σελίδα «Διαφήμιση».</p><h2>Καιρός</h2><p>Για να δείχνουμε τον καιρό της περιοχής σας, η σελίδα ζητά από την υπηρεσία BigDataCloud μια κατά προσέγγιση τοποθεσία (πόλη) με βάση τη διεύθυνση IP σας και από την υπηρεσία Open-Meteo την πρόγνωση για αυτή. Δεν αποθηκεύουμε την τοποθεσία σας.</p><h2>Σύνδεσμοι προς άλλα sites</h2><p>Τα άρθρα μας περιέχουν συνδέσμους προς τις πηγές τους. Δεν ευθυνόμαστε για την πολιτική απορρήτου των sites αυτών.</p>
 <h2>Newsletter</h2><p>Αν γραφτείτε στο newsletter, αποθηκεύουμε το email σας σε λίστα συνδρομητών (Google Sheet της σύνταξης), μόνο για να σας στέλνουμε τις ειδήσεις της ημέρας. Η εγγραφή γίνεται μόνο με τη ρητή συγκατάθεσή σας. Κάθε email περιέχει σύνδεσμο διαγραφής: με ένα κλικ σταματάτε να λαμβάνετε email. Δεν μοιραζόμαστε τη λίστα με τρίτους.</p>
 <h2>Αλλαγές</h2><p>Η πολιτική αυτή μπορεί να ενημερώνεται. Τελευταία ενημέρωση: Δεκέμβριος 2026.</p>
 </main>'''+footer("")
@@ -367,7 +372,7 @@ open(f"{OUT}/aporrito.html","w").write(pp)
 print("built",len(A),"articles")
 
 # ---- sitemap & robots (για Google)
-_urls=["https://skgnews24.gr/"]+[f"https://skgnews24.gr/{c}" for c in CATID.values()]+["https://skgnews24.gr/psifoforia","https://skgnews24.gr/newsletter","https://skgnews24.gr/diafimisi","https://skgnews24.gr/sxetika"]
+_urls=["https://skgnews24.gr/"]+[f"https://skgnews24.gr/{c}" for c in CATID.values()]+["https://skgnews24.gr/psifoforia","https://skgnews24.gr/newsletter","https://skgnews24.gr/diafimisi","https://skgnews24.gr/sxetika","https://skgnews24.gr/steile"]+(["https://skgnews24.gr/xristougenna"] if _XON else [])
 _sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 _sm+="".join(f"<url><loc>{u}</loc><changefreq>hourly</changefreq></url>\n" for u in _urls)
 _sm+="".join(f"<url><loc>https://skgnews24.gr/arthra/{a['slug']}</loc><lastmod>{a['date_iso']}</lastmod></url>\n" for a in A)
