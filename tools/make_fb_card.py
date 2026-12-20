@@ -89,8 +89,16 @@ def layout(d, toks, f, maxw):
 
 
 def render(a, out):
-    photo = load_photo((a.get("img") or {}).get("u", ""))
-    if photo is None:
+    img = a.get("img") or {}
+    photo = load_photo(img.get("u", ""))
+    # Γραφικό-κείμενο (οριζόντια κάρτα 1200x630): δεν το κόβουμε σαν φωτογραφία,
+    # το βάζουμε ολόκληρο στο πάνω μέρος πάνω σε σκούρο φόντο.
+    textcard = photo is not None and (img.get("u", "").endswith("-card.jpg") or photo.width / photo.height > 1.6)
+    if textcard:
+        base = Image.new("RGB", (W, H), (8, 9, 12))
+        tc = photo.resize((W, round(photo.height * W / photo.width)), Image.LANCZOS)
+        base.paste(tc, (0, 60))
+    elif photo is None:
         base = Image.new("RGB", (W, H), (20, 24, 32))
     else:
         base = cover(photo, W, H)
@@ -101,7 +109,7 @@ def render(a, out):
         grad.putpixel((0, y), int(255 * max(0.0, min(1.0, t))))
     grad = grad.resize((W, H))
     dark = Image.new("RGB", (W, H), (8, 9, 12))
-    im = Image.composite(dark, base, grad)
+    im = base if textcard else Image.composite(dark, base, grad)
     d = ImageDraw.Draw(im)
 
     title = a.get("fb_title") or a["title"]
