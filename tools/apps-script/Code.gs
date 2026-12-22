@@ -170,7 +170,45 @@ function welcome_(email) {
   } catch (e) {}
 }
 // Καθημερινή αποστολή με τα άρθρα των τελευταίων 24 ωρών.
-function dailyNewsletter() {
+// Το Gmail επιτρέπει 100 email τη μέρα. Προηγούνται όσοι δεν έχουν λάβει (ή έλαβαν παλαιότερα),
+// κανείς δεν λαμβάνει δεύτερο μέσα σε 20 ώρες, και αν τελειώσει το όριο η αποστολή συνεχίζει μόνη της κάθε ώρα ως τις 21:00.
+var NL_GAP = 20 * 3600 * 1000;
+function dailyNewsletter() { return sendNewsletter_(Date.now() - NL_GAP); }
+function resumeNewsletter() {
+  var cut = +PropertiesService.getScriptProperties().getProperty('NL_CUT') || (Date.now() - NL_GAP);
+  return sendNewsletter_(cut);
+}
+function clearResume_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'resumeNewsletter') ScriptApp.deleteTrigger(t); });
+}
+// Στήλη 5 του φύλλου Newsletter: πότε έλαβε τελευταία φορά ο καθένας.
+function nlRows_() {
+  var sh = subs_(), props = PropertiesService.getScriptProperties();
+  if (sh.getRange(1, 5).getValue() !== 'Τελευταία αποστολή') {
+    sh.getRange(1, 5).setValue('Τελευταία αποστολή');
+    // Μία φορά: η τελευταία αποστολή με τον παλιό κώδικα πήγε στους πρώτους ενεργούς της λίστας.
+    var last = null; try { last = JSON.parse(props.getProperty('NL_LAST') || 'null'); } catch (e) {}
+    if (last && last.sent) {
+      var at = new Date(last.at), left = last.sent, d = sh.getDataRange().getValues();
+      for (var i = 1; i < d.length && left > 0; i++) {
+        if (d[i][3] !== 'ενεργό' || (d[i][0] instanceof Date && d[i][0] > at)) continue;
+        sh.getRange(i + 1, 5).setValue(at); left--;
+      }
+    }
+    SpreadsheetApp.flush();
+  }
+  return sh.getDataRange().getValues().map(function (r, i) {
+    return { row: i + 1, email: r[1], status: r[3], last: r[4] instanceof Date ? r[4].getTime() : 0 };
+  }).slice(1);
+}
+function sendNewsletter_(cut) {
+  var props = PropertiesService.getScriptProperties(), run = +props.getProperty('NL_RUN') || 0;
+  if (Date.now() - run < 7 * 60 * 1000) return 0; // τρέχει ήδη άλλη αποστολή
+  props.setProperty('NL_RUN', String(Date.now()));
+  try { return sendRound_(cut, props); } finally { props.deleteProperty('NL_RUN'); }
+}
+function sendRound_(cut, props) {
+  clearResume_();
   var arts = JSON.parse(UrlFetchApp.fetch(SITE + '/data/articles.json?' + Date.now()).getContentText());
   var since = Date.now() - 24 * 3600 * 1000;
   arts = arts.filter(function (a) { return a.pub && new Date(a.pub).getTime() >= since; })
@@ -184,14 +222,23 @@ function dailyNewsletter() {
       (i < 3 ? '<p style="margin:6px 0 0;color:#555;font-size:14px">' + a.lead + '</p>' : '') + '</div>';
   }).join('');
   var subject = 'SKG News: ' + arts[0].title;
-  var rows = subs_().getDataRange().getValues(), sent = 0;
-  for (var i = 1; i < rows.length; i++) {
-    if (rows[i][3] !== 'ενεργό') continue;
-    if (MailApp.getRemainingDailyQuota() < 1) break;
-    try { MailApp.sendEmail({ to: rows[i][1], name: 'SKG News', subject: subject, htmlBody: shell_('<h2 style="margin:0 0 6px">Οι ειδήσεις της ημέρας</h2>' + items, rows[i][1]) }); sent++; } catch (e) {}
+  var sh = subs_(), sent = 0, full = false;
+  var queue = nlRows_().filter(function (x) { return x.status === 'ενεργό' && x.last < cut; })
+                       .sort(function (a, b) { return a.last - b.last || a.row - b.row; });
+  for (var i = 0; i < queue.length; i++) {
+    if (MailApp.getRemainingDailyQuota() < 1) { full = true; break; }
+    try {
+      MailApp.sendEmail({ to: queue[i].email, name: 'SKG News', subject: subject, htmlBody: shell_('<h2 style="margin:0 0 6px">Οι ειδήσεις της ημέρας</h2>' + items, queue[i].email) });
+      sh.getRange(queue[i].row, 5).setValue(new Date()); sent++;
+    } catch (e) {}
   }
-  Logger.log('Στάλθηκαν: ' + sent);
-  PropertiesService.getScriptProperties().setProperty('NL_LAST', JSON.stringify({ at: new Date().toISOString(), sent: sent, title: arts[0].title }));
+  if (full && +Utilities.formatDate(new Date(), 'Europe/Athens', 'H') < 21) {
+    props.setProperty('NL_CUT', String(cut));
+    ScriptApp.newTrigger('resumeNewsletter').timeBased().after(3600 * 1000).create();
+  }
+  Logger.log('Στάλθηκαν: ' + sent + ', απομένουν: ' + (queue.length - sent));
+  if (!sent) return 0;
+  props.setProperty('NL_LAST', JSON.stringify({ at: new Date().toISOString(), sent: sent, title: arts[0].title }));
   return sent;
 }
 // Τρέξτε μία φορά από τον editor: στήνει την καθημερινή αποστολή στις 8:00 (ώρα Ελλάδας).

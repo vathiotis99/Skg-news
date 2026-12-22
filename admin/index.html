@@ -172,8 +172,8 @@ a{color:var(--red)}
     <label for="nlTest">Δοκιμαστικό email</label>
     <div class="row"><input id="nlTest" type="email" placeholder="το email σου" autocomplete="email"><button id="nlTestBtn" class="ghost" style="flex:none">Στείλε δοκιμή</button></div>
     <p class="hint">Στέλνει το newsletter μόνο σε εσένα, για να δεις πώς φαίνεται.</p>
-    <button id="nlSend" class="wide">Αποστολή τώρα σε όλους</button>
-    <p class="hint">Στέλνει αμέσως τα άρθρα του 24ώρου σε όλους τους ενεργούς συνδρομητές (επιπλέον της αυτόματης στις 8:00).</p>
+    <button id="nlSend" class="wide">Αποστολή τώρα</button>
+    <p class="hint">Στέλνει τα άρθρα του 24ώρου σε όσους δεν έχουν λάβει newsletter τις τελευταίες 20 ώρες. Όριο Gmail: 100 email τη μέρα.</p>
     <h2>Συνδρομητές</h2>
     <div id="nlList"></div>
   </section>
@@ -452,8 +452,8 @@ async function showNl(){
 try{$('nlTest').value=localStorage.getItem('skg_admin_email')||''}catch(_){}
 $('nlTestBtn').onclick=async()=>{const em=$('nlTest').value.trim();if(!em){$('nlTest').focus();return}try{localStorage.setItem('skg_admin_email',em)}catch(_){}
   $('nlTestBtn').disabled=true;say('Αποστολή δοκιμής…');try{await nlCall('nl_test',{email:em});say('✓ Στάλθηκε στο '+em+'. Δες τα εισερχόμενα (ή τα ανεπιθύμητα).','ok')}catch(e){say(e.message,'err')}finally{$('nlTestBtn').disabled=false}};
-$('nlSend').onclick=async()=>{if(!confirm('Να σταλεί τώρα το newsletter σε όλους τους ενεργούς συνδρομητές;'))return;
-  $('nlSend').disabled=true;say('Αποστολή σε όλους…');try{const j=await nlCall('nl_send');say(j.sent?('✓ Στάλθηκε σε '+j.sent+' συνδρομητές.'):'Δεν στάλθηκε: δεν υπάρχουν άρθρα του 24ώρου ή συνδρομητές.',j.sent?'ok':'err');showNl()}catch(e){say(e.message,'err')}finally{$('nlSend').disabled=false}};
+$('nlSend').onclick=async()=>{if(!confirm('Να σταλεί τώρα το newsletter σε όσους δεν το έχουν λάβει τις τελευταίες 20 ώρες;'))return;
+  $('nlSend').disabled=true;say('Αποστολή…');try{const j=await nlCall('nl_send');say(j.sent?('✓ Στάλθηκε σε '+j.sent+' συνδρομητές.'):'Δεν στάλθηκε: όλοι έχουν λάβει πρόσφατα, τελείωσε το σημερινό όριο ή δεν υπάρχουν νέα άρθρα.',j.sent?'ok':'err');showNl()}catch(e){say(e.message,'err')}finally{$('nlSend').disabled=false}};
 $('nlList').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b||!confirm('Αφαίρεση του '+b.dataset.rm+' από το newsletter;'))return;try{await nlCall('nl_remove',{email:b.dataset.rm});showNl()}catch(x){say(x.message,'err')}};
 
 /* --- σύνδεση --- */
