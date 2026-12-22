@@ -49,3 +49,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-bet
 footer .logo{font-size:30px}
 footer p{margin:6px 0 0;opacity:.75;max-width:52ch}
 footer .fl{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-weight:700}
+
+/* κάρτες με ονόματα: ολόκληρες, χωρίς κόψιμο */
+img[src*="-card.jpg"]{aspect-ratio:1200/630!important}img[src*="psifoforia"][src*="-card.jpg"]{aspect-ratio:16/9!important}
+.hs img[src*="-card.jpg"]{height:auto;inset:0 0 auto}
