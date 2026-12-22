@@ -1,4 +1,8 @@
-"""Κάρτα εικόνας 1200x630 για πολιτικά άρθρα (χωρίς πρόσωπα).
+"""Κάρτα εικόνας 1200x630 για πολιτικά άρθρα.
+
+Αν στο img/politikoi/ υπάρχει φωτογραφία για το επώνυμο (index.json), μπαίνει μόνη της.
+Προσοχή σε συνωνυμίες: για άλλο πρόσωπο με ίδιο επώνυμο βάλε "photos": false στο config.
+Στα «Α vs Β» φωτογραφίες μπαίνουν μόνο αν υπάρχουν και για τους δύο. Αλλιώς βγαίνει κάρτα μόνο με όνομα.
 
 Χρήση: python3 -I tools/make_card.py img/<slug>-card.jpg config.json
 config: {"label": "ΠΟΛΙΤΙΚΗ", "names": ["ΚΩΝΣΤΑΝΤΟΠΟΥΛΟΥ", "ΓΕΩΡΓΙΑΔΗΣ"],
@@ -6,11 +10,13 @@ config: {"label": "ΠΟΛΙΤΙΚΗ", "names": ["ΚΩΝΣΤΑΝΤΟΠΟΥΛΟΥ"
 - 1 όνομα: μεγάλο όνομα στο κέντρο. 2 ονόματα: «Α vs Β», κάθε μισό με το χρώμα του.
 - colors: χρώματα κομμάτων (ένα ανά όνομα). sub: σύντομη φράση-κλειδί (προαιρετική).
 """
-import sys, json, unicodedata
+import sys, os, json, unicodedata
 from PIL import Image, ImageDraw, ImageFont
 
-F_BLACK = "/usr/share/fonts/truetype/google-fonts/ofl/firasans/FiraSans-Black.ttf"
-F_BOLD = "/usr/share/fonts/truetype/google-fonts/ofl/firasans/FiraSans-Bold.ttf"
+HERE = os.path.dirname(os.path.abspath(__file__))
+F_BLACK = os.path.join(HERE, "fonts", "FiraSans-Black.ttf")
+F_BOLD = os.path.join(HERE, "fonts", "FiraSans-Bold.ttf")
+PHOTOS = os.environ.get("CARD_PHOTOS") or os.path.join(HERE, "..", "img", "politikoi")
 W, H = 1200, 630
 
 
@@ -47,6 +53,32 @@ def fit(d, text, font_path, maxw, start):
     return ImageFont.truetype(font_path, 30)
 
 
+def photo(name):
+    """Φωτογραφία από το img/politikoi/index.json με βάση το επώνυμο. Αν το όνομα έχει και μικρό, πρέπει να ταιριάζει."""
+    try:
+        idx = json.load(open(os.path.join(PHOTOS, "index.json"), encoding="utf-8"))
+    except OSError:
+        return None
+    w = name.split()
+    e = idx.get(w[-1])
+    if not e or (len(w) > 1 and w[0] != e["first"]):
+        return None
+    p = os.path.join(PHOTOS, e["file"])
+    return Image.open(p).convert("RGB") if os.path.exists(p) else None
+
+
+def ramp(w, h, stops, vertical=False):
+    n = h if vertical else w
+    m = Image.new("L", (1, n) if vertical else (n, 1))
+    for i in range(n):
+        t = i / max(n - 1, 1)
+        for (a, va), (b, vb) in zip(stops, stops[1:]):
+            if a <= t <= b:
+                m.putpixel((0, i) if vertical else (i, 0), int(va + (vb - va) * (t - a) / max(b - a, 1e-6)))
+                break
+    return m.resize((w, h))
+
+
 def main(out, cfg_path):
     cfg = json.load(open(cfg_path, encoding="utf-8"))
     names = [caps(n) for n in cfg["names"]][:2]
@@ -55,7 +87,32 @@ def main(out, cfg_path):
         cols.append((200, 16, 46))
     im = Image.new("RGB", (W, H))
     d = ImageDraw.Draw(im)
-    if len(names) == 2:
+    pics = [photo(n) if cfg.get("photos", True) else None for n in names]
+    if len(names) == 2 and all(pics):
+        for i, (n, p) in enumerate(zip(names, pics)):
+            x = i * W // 2
+            im.paste(p.resize((600, 630), Image.LANCZOS), (x, 0))
+            im.paste(Image.new("RGB", (600, 630), tuple(int(v * .45) for v in cols[i])), (x, 0), ramp(600, 630, [(0, 90), (.16, 0), (.6, 0), (.84, 235), (1, 255)], True))
+        d = ImageDraw.Draw(im)
+        d.rectangle([W // 2 - 5, 0, W // 2 + 5, H], fill="white")
+        for i, n in enumerate(names):
+            f = fit(d, n, F_BLACK, W // 2 - 70, 74)
+            d.text((W // 4 + i * W // 2, H - 146), n, font=f, fill="white", anchor="mm")
+        r = 52
+        d.ellipse([W // 2 - r, 250 - r, W // 2 + r, 250 + r], fill=(200, 16, 46), outline="white", width=6)
+        d.text((W // 2, 248), "VS", font=ImageFont.truetype(F_BLACK, 48), fill="white", anchor="mm")
+    elif len(names) == 1 and pics[0]:
+        im.paste(grad(cols[0], W, H), (0, 0))
+        im.paste(pics[0].resize((600, 630), Image.LANCZOS), (W - 600, 0), ramp(600, 630, [(0, 0), (.3, 255), (1, 255)]))
+        im.paste(Image.new("RGB", (W, H), (14, 16, 22)), (0, 0), ramp(W, H, [(0, 0), (.68, 0), (1, 190)], True))
+        d = ImageDraw.Draw(im)
+        parts = names[0].split()
+        lines = [" ".join(parts[:-1]), parts[-1]] if len(parts) > 1 else parts
+        f = min((fit(d, l, F_BLACK, 560, 112) for l in lines), key=lambda f: f.size)
+        y0 = H // 2 - 20 - (len(lines) - 1) * f.size * .55
+        for k, l in enumerate(lines):
+            d.text((52, y0 + k * f.size * 1.1), l, font=f, fill="white", anchor="lm")
+    elif len(names) == 2:
         im.paste(grad(cols[0], W // 2, H), (0, 0))
         im.paste(grad(cols[1], W - W // 2, H, flip=True), (W // 2, 0))
         d = ImageDraw.Draw(im)
@@ -76,7 +133,7 @@ def main(out, cfg_path):
     if sub:
         fs = fit(d, sub, F_BOLD, W - 160, 46)
         tw = d.textlength(sub, font=fs)
-        y = H - 120
+        y = H - (66 if len(names) == 2 and all(pics) else 120)
         d.rectangle([W // 2 - tw / 2 - 24, y - 34, W // 2 + tw / 2 + 24, y + 34], fill=(255, 255, 255))
         d.text((W // 2, y), sub, font=fs, fill=(14, 16, 22), anchor="mm")
     fb = ImageFont.truetype(F_BLACK, 36)

@@ -189,6 +189,11 @@ window.SKGLOC.then(o=>get(o.la,o.lo,o.ci)).catch(()=>get(FB.la,FB.lo,FB.ci).catc
 </body></html>
 '''
 os.makedirs(f"{OUT}/arthra",exist_ok=True)
+CSS+='''
+/* κάρτες με ονόματα: ολόκληρες, χωρίς κόψιμο */
+img[src*="-card.jpg"]{aspect-ratio:1200/630!important}img[src*="psifoforia"][src*="-card.jpg"]{aspect-ratio:16/9!important}
+.hs img[src*="-card.jpg"]{height:auto;inset:0 0 auto}
+'''
 open(f"{OUT}/style.css","w").write(CSS)
 
 ART_CSS='''<style>
