@@ -1,10 +1,29 @@
-{
-  "name": "AgoraSmart",
-  "url": "https://agorasmart.gr/?utm_source=skgnews24&utm_medium=banner",
-  "start": "2026-12-15T00:00:00+02:00",
-  "until": "2026-12-29T23:59:59+02:00",
-  "wide": "/img/ads/agorasmart-wide.jpg",
-  "mobile": "/img/ads/agorasmart-mobile.jpg",
-  "box": "/img/ads/agorasmart-box.jpg",
-  "alt": "AgoraSmart – Σύγκρινε τιμές πριν ψωνίσεις: σούπερ μάρκετ, καύσιμα, φαρμακεία. agorasmart.gr, δωρεάν"
-}
+[
+  {
+    "name": "AgoraSmart",
+    "url": "https://agorasmart.gr/?utm_source=skgnews24&utm_medium=banner",
+    "start": "2026-12-15T00:00:00+02:00",
+    "until": "2026-12-29T23:59:59+02:00",
+    "wide": "/img/ads/agorasmart-wide.jpg",
+    "mobile": "/img/ads/agorasmart-mobile.jpg",
+    "box": "/img/ads/agorasmart-box.jpg",
+    "alt": "AgoraSmart – Σύγκρινε τιμές πριν ψωνίσεις: σούπερ μάρκετ, καύσιμα, φαρμακεία. agorasmart.gr, δωρεάν",
+    "slots": [
+      0,
+      2
+    ]
+  },
+  {
+    "name": "Bookerty",
+    "url": "https://bookerty.com/?utm_source=skgnews24&utm_medium=banner",
+    "start": "2026-12-22T00:00:00+02:00",
+    "until": "2027-01-12T23:59:59+02:00",
+    "wide": "/img/ads/bookerty-wide.jpg",
+    "mobile": "/img/ads/bookerty-mobile.jpg",
+    "box": "/img/ads/bookerty-box.jpg",
+    "alt": "Bookerty – Βρες κατάλυμα σε όλη την Ελλάδα: ξενοδοχεία, διαμερίσματα, βίλες. bookerty.com",
+    "slots": [
+      1
+    ]
+  }
+]

@@ -115,18 +115,30 @@ def header(root):
 '''
 import datetime as _dt
 try: _CMP=json.load(open(f"{OUT}/data/campaign.json"))
-except Exception: _CMP=None
-def _cmp_on():
-    if not _CMP: return False
-    n=_dt.datetime.now(_dt.timezone.utc)
-    return _dt.datetime.fromisoformat(_CMP["start"])<=n<=_dt.datetime.fromisoformat(_CMP["until"])
+except Exception: _CMP=[]
+if isinstance(_CMP,dict): _CMP=[_CMP]
+def _cmp_for(n):
+    # Οι θέσεις κάθε σελίδας μετριούνται με τη σειρά (0,1,2,0,1,2…)· κάθε καμπάνια παίρνει όσες γράφει το "slots" της
+    t=_dt.datetime.now(_dt.timezone.utc)
+    for c in _CMP:
+        if n%3 in c.get("slots",[0,1,2]) and _dt.datetime.fromisoformat(c["start"])<=t<=_dt.datetime.fromisoformat(c["until"]): return c
 def ad(root,kind="wide"):
-    if _cmp_on():  # ενεργή καμπάνια: banner του πελάτη· μετά τη λήξη το script του footer το κρύβει και δείχνει το δικό μας
-        c=_CMP; a=f'href="{E(c["url"])}" target="_blank" rel="sponsored noopener"'
+    return f"<!--AD:{kind}-->"  # γεμίζει στο τέλος του build από την _fill_ads
+def _ad_html(n,kind):
+    c=_cmp_for(n)
+    if c:  # ενεργή καμπάνια: banner του πελάτη· μετά τη λήξη το script του footer το κρύβει και δείχνει το δικό μας
+        a=f'href="{E(c["url"])}" target="_blank" rel="sponsored noopener"'
         if kind=="box": pic=f'<img src="{E(c["box"])}" alt="{E(c["alt"])}" width="600" height="500" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px">'
         else: pic=f'<picture><source media="(max-width:600px)" srcset="{E(c["mobile"])}"><img src="{E(c["wide"])}" alt="{E(c["alt"])}" width="1456" height="180" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px"></picture>'
         return f'<div class="adw cmp" data-until="{E(c["until"])}"><small>Διαφήμιση</small><a {a}>{pic}</a></div><div class="cmpf" hidden>{_house(kind)}</div>'
     return _house(kind)
+def _fill_ads():
+    import glob,itertools,re
+    for f in glob.glob(f"{OUT}/*.html")+glob.glob(f"{OUT}/arthra/*.html"):
+        t=open(f,encoding="utf-8").read()
+        if "<!--AD:" not in t: continue
+        k=itertools.count()
+        open(f,"w",encoding="utf-8").write(re.sub(r"<!--AD:(\w+)-->",lambda m:_ad_html(next(k),m[1]),t))
 def _house(kind):
     if kind=="box":
         return f'<div class="adw"><small>Διαφήμιση</small><a class="ad box" href="/diafimisi#forma"><div><strong>Η επιχείρησή σου εδώ</strong><span>Προβολή σε όσους διαβάζουν τα νέα της Θεσσαλονίκης.</span></div><em>Μάθε πώς</em></a></div>'
@@ -403,3 +415,4 @@ _nl=head("Newsletter | SKG News","Οι σημαντικότερες ειδήσε
 .nlprev{{padding-left:22px;margin-top:14px}}.nlprev li{{padding:10px 0;border-bottom:1px solid var(--line)}}.nlprev a{{font-weight:700;font-family:Literata,Georgia,serif;font-size:18px;line-height:1.3}}.nlprev small{{display:block;color:var(--red);font:700 13px Inter,sans-serif}}</style>'''+footer("")
 open(f"{OUT}/newsletter.html","w").write(_nl)
 open(f"{OUT}/robots.txt","w").write("User-agent: *\nAllow: /\nDisallow: /kodikas\nDisallow: /tools/\nDisallow: /admin/\n\nSitemap: https://skgnews24.gr/sitemap.xml\nSitemap: https://skgnews24.gr/news-sitemap.xml\n")
+_fill_ads()
