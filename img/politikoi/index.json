@@ -88,5 +88,15 @@
   "first": "ΜΑΡΙΑ",
   "file": "karystianou.jpg",
   "credit": ""
+ },
+ "ΠΛΕΥΡΗΣ": {
+  "first": "ΘΑΝΟΣ",
+  "file": "plevris.jpg",
+  "credit": ""
+ },
+ "ΧΑΤΖΗΔΑΚΗΣ": {
+  "first": "ΚΩΣΤΗΣ",
+  "file": "chatzidakis.jpg",
+  "credit": ""
  }
 }
