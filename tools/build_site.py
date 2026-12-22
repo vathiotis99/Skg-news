@@ -86,6 +86,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-weight:7
 """
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
 def head(title,desc,root,img=None,url=None,typ="website",extra=""):
+    if img and img.startswith("/"): img="https://skgnews24.gr"+img  # τα social και η Google θέλουν πλήρη διεύθυνση
     og=f'<meta property="og:site_name" content="SKG News"><meta property="og:type" content="{typ}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="el_GR"><meta name="twitter:card" content="summary_large_image">'+(f'<meta property="og:image" content="{E(img)}"><meta name="twitter:image" content="{E(img)}">' if img else '')+(f'<meta property="og:url" content="{E(url)}"><link rel="canonical" href="{E(url)}">' if url else '')
     return f'''<!DOCTYPE html>
 <html lang="el">

@@ -57,6 +57,10 @@ def _xstrip():
             '<span><b style="font-size:18px">🎄 Οδηγός Γιορτών Θεσσαλονίκης</b><br><span style="opacity:.9">Εκδηλώσεις, χωριά, Πρωτοχρονιά, Φώτα και ωράριο καταστημάτων</span></span>'
             '<span style="font-weight:700;background:#fff;color:#d4231b;border-radius:8px;padding:8px 14px">Δες τον οδηγό</span></a></div>')
 
+# Όνομα site για τη Google (developers.google.com/search/docs/appearance/site-names) – μόνο στην αρχική
+SITE_LD = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"SKG News","alternateName":["SKGNews","SKG News 24","skgnews24.gr"],"url":"https://skgnews24.gr/"}</script>'
+
+
 def build_home(A, E, head, header, footer, ad, POLL, CAL, CATID):
     u = lambda a: f"/arthra/{a['slug']}"
     L, S = A[0], A[1:3]
@@ -112,7 +116,7 @@ if(EP)fetch(EP+"?action=top").then(r=>r.json()).then(d=>{
 }).catch(()=>{})}</script>""")
     js = topjs + '''<script>{const t=[...document.querySelectorAll('.tabs [role=tab]')];t.forEach(b=>b.onclick=()=>{t.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).hidden=!on})})}</script>'''
 
-    return (head("SKG News – " + L["title"], L["lead"], "", img=L["img"]["u"], url="https://skgnews24.gr/") + header("") + _xstrip()
+    return (head("SKG News – Ειδήσεις από τη Θεσσαλονίκη και όλη την Ελλάδα", "Τα τελευταία νέα από τη Θεσσαλονίκη και όλη την Ελλάδα: πολιτική, κοινωνία, οικονομία, καιρός, ομογένεια και διεθνή. Συνεχής ενημέρωση.", "", img=L["img"]["u"], url="https://skgnews24.gr/", extra=SITE_LD) + header("") + _xstrip()
             + '<div class="wrap">' + ad("") + '</div>' + CSS
             + f'<main class="wrap">{hero}{band}{ad("")}{POLL}'
             + f'<div class="two"><div>{secs}</div><aside><div class="sticky">{CAL}{ad("","box")}{ad("","box")}</div></aside></div>'
