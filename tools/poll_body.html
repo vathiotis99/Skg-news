@@ -17,25 +17,28 @@
 .chart{border:1px solid var(--line);border-radius:16px;padding:20px}.chart h2{font-size:22px;margin-bottom:12px}
 .pie{display:block;width:min(100%,280px);margin:0 auto 14px}
 .leg{display:grid;gap:6px;list-style:none;margin:0;padding:0}.leg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}.leg i{width:12px;height:12px;border-radius:50%}.leg b{font-variant-numeric:tabular-nums}
+.pv{margin-top:32px;border-top:3px solid var(--ink);padding-top:18px}.pv h2{font-size:clamp(22px,3vw,30px);margin:4px 0 14px}.pv h2 a:hover{color:var(--red)}.pv ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pv li{display:grid;grid-template-columns:minmax(96px,170px) minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:15px}.pv li i{height:16px}.pv li em{display:block;height:100%;border-radius:4px;min-width:3px}.pv li b{text-align:right;font-variant-numeric:tabular-nums}.pv p{font-size:14px;color:var(--soft);margin:12px 0 0}.pv p a{font-weight:700;color:var(--red)}
+.fm .ck.nw{border:2px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font-size:15px}
 </style>
 <main class="wrap pw"><span class="kick">Ψηφοφορία αναγνωστών</span><h1>Αν γίνονταν σήμερα εκλογές, ποιο κόμμα θα ψηφίζατε;</h1>
-<p class="note">Διαδικτυακή ψηφοφορία των αναγνωστών του SKG News. <b>Δεν αποτελεί δημοσκόπηση</b> και δεν είναι αντιπροσωπευτική του εκλογικού σώματος. Μία ψήφος ανά email. Η σειρά των κομμάτων εμφανίζεται τυχαία.</p>
+<p class="note"><b>Νέος γύρος, από την αρχή:</b> μπορείτε να συμμετάσχετε και αν ψηφίσατε στον προηγούμενο. Διαδικτυακή ψηφοφορία των αναγνωστών του SKG News. <b>Δεν αποτελεί δημοσκόπηση</b> και δεν είναι αντιπροσωπευτική του εκλογικού σώματος. Μία ψήφος ανά email. Η σειρά των κομμάτων εμφανίζεται τυχαία.</p>
 <div class="count"><b id="tot">–</b><span id="totl">αναγνώστες έχουν ήδη ψηφίσει</span></div>
 <div class="grid">
 <form id="pf" novalidate><fieldset class="opts" id="opts"><legend style="position:absolute;left:-9999px">Επιλογή κόμματος</legend></fieldset>
 <div class="fm"><label class="em" for="pe">Το email σας (για να μετρήσει η ψήφος σας)<input id="pe" type="email" required autocomplete="email" placeholder="onoma@email.gr"></label>
 <label class="ck" for="pc"><input id="pc" type="checkbox" required><span>Συμφωνώ να καταχωρηθεί η ψήφος μου. Το email δεν αποθηκεύεται μαζί με την ψήφο· κρατάμε μόνο κρυπτογραφημένο κωδικό για να μην ψηφίσει δεύτερη φορά. <a href="/aporrito" style="text-decoration:underline">Πολιτική απορρήτου</a></span></label>
-<label class="ck" for="pn"><input id="pn" type="checkbox"><span>Θέλω να λαμβάνω τα νέα του SKG News στο email μου (προαιρετικό).</span></label>
+<label class="ck nw" for="pn"><input id="pn" type="checkbox"><span><b>Ναι, στείλτε μου και το δωρεάν newsletter</b> του SKG News, με τις ειδήσεις της ημέρας κάθε πρωί (προαιρετικό). Διαγραφή με ένα κλικ.</span></label>
 <button type="submit" id="pb">Ψηφίστε</button><p class="msg" id="pm" role="status"></p></div></form>
 <section class="chart" aria-label="Αποτελέσματα"><h2>Τα αποτελέσματα μέχρι τώρα</h2><svg class="pie" id="pie" viewBox="0 0 200 200" role="img" aria-label="Γράφημα πίτας αποτελεσμάτων"></svg><ul class="leg" id="leg"></ul></section>
-</div></main>
+</div>__PREV__</main>
 <script>{
 const EP=__EP__;
-const P=__P__;
+const P=__P__,KEY=__KEY__,BASE=__BASE__,NL=__NL__;
 const $=id=>document.getElementById(id);
 const opts=[...P].sort(()=>Math.random()-.5);
 $('opts').insertAdjacentHTML('beforeend',opts.map(p=>`<label class="opt" for="o-${p.id}"><input type="radio" name="c" id="o-${p.id}" value="${p.id}"><i style="background:${p.c}"></i><b>${p.n}</b><small>${p.l}</small></label>`).join(''));
 const draw=r=>{
+ if(r&&r.counts){const c={};let t=0;for(const k in r.counts){c[k]=Math.max(0,r.counts[k]-(BASE[k]||0));t+=c[k]}r={total:t,counts:c}}
  const tot=(r&&r.total)||0;$('tot').textContent=tot.toLocaleString('el-GR');$('totl').textContent=tot===1?'αναγνώστης έχει ήδη ψηφίσει':'αναγνώστες έχουν ήδη ψηφίσει';
  let a=-Math.PI/2,h='';
  const rows=P.map(p=>({...p,v:(r&&r.counts&&r.counts[p.id])||0})).sort((x,y)=>y.v-x.v);
@@ -44,7 +47,7 @@ const draw=r=>{
  $('pie').innerHTML=h;
  $('leg').innerHTML=rows.map(p=>`<li><i style="background:${p.c}"></i><span>${p.n} <small style="color:var(--soft)">(${p.l})</small></span><b>${tot?(100*p.v/tot).toFixed(1).replace('.',','):'0,0'}%</b></li>`).join('');
 };
-let voted=null;try{voted=localStorage.getItem('skg-poll-1')}catch(e){}
+let voted=null;try{voted=localStorage.getItem(KEY)}catch(e){}
 if(!EP){draw(null);$('pm').textContent='Η ψηφοφορία ανοίγει σύντομα.';$('pb').disabled=true}
 else fetch(EP+'?action=results').then(r=>r.json()).then(draw).catch(()=>{draw(null);$('pm').textContent='Δεν φορτώθηκαν τα αποτελέσματα. Δοκιμάστε ξανά σε λίγο.'});
 if(EP&&voted){$('pb').disabled=true;$('pm').textContent='Έχετε ήδη ψηφίσει από αυτή τη συσκευή. Ευχαριστούμε!'}
@@ -54,10 +57,11 @@ $('pf').addEventListener('submit',e=>{e.preventDefault();const m=$('pm');m.class
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.className='msg err';m.textContent='Γράψτε ένα έγκυρο email.';return}
  if(!$('pc').checked){m.className='msg err';m.textContent='Πρέπει να συμφωνήσετε για να καταχωρηθεί η ψήφος.';return}
  $('pb').disabled=true;m.textContent='Καταχώριση…';
- const q=new URLSearchParams({action:'vote',choice:c,email:em,consent:'1',news:$('pn').checked?'1':'0'});
+ const q=new URLSearchParams({action:'vote',choice:c,email:em,consent:'1',news:'0'});
  fetch(EP+'?'+q).then(r=>r.json()).then(r=>{
   if(r.error){m.className='msg err';m.textContent='Κάτι δεν πήγε καλά. Ελέγξτε το email και δοκιμάστε ξανά.';$('pb').disabled=false;return}
-  try{localStorage.setItem('skg-poll-1','1')}catch(e){}
+  try{localStorage.setItem(KEY,'1')}catch(e){}
+  const nl=$('pn').checked&&NL;if(nl)fetch(NL+'?'+new URLSearchParams({action:'subscribe',consent:'1',email:em})).then(x=>x.json()).then(x=>{if(!x.ok)throw 0;m.textContent+=x.already?' Είστε ήδη στο newsletter.':' Γραφτήκατε και στο newsletter.'}).catch(()=>{m.textContent+=' Η εγγραφή στο newsletter δεν ολοκληρώθηκε.'});
   m.textContent=r.already?'Αυτό το email έχει ήδη ψηφίσει. Δείτε τα αποτελέσματα.':'Ευχαριστούμε! Η ψήφος σας καταχωρήθηκε.';draw(r)})
  .catch(()=>{m.className='msg err';m.textContent='Πρόβλημα σύνδεσης. Δοκιμάστε ξανά.';$('pb').disabled=false})});
 }</script>
