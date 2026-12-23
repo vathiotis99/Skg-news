@@ -65,6 +65,9 @@ SITE_LD = '<script type="application/ld+json">{"@context":"https://schema.org","
 def build_home(A, E, head, header, footer, ad, POLL, CAL, CATID):
     u = lambda a: f"/arthra/{a['slug']}"
     L, S = A[0], A[1:3]
+    def pc(a):  # όνομα φωτογράφου κάτω από τη μικρογραφία
+        return f'<small class="pc">Φωτ.: {E(a["img"]["au"])}</small>' if a["img"].get("src") else ""
+
     cred = lambda a: f'Φωτ.: {E(a["img"]["au"])} / Wikimedia Commons ({E(a["img"]["lic"])})' if a["img"].get("src") else f'Φωτ.: {E(a["img"]["au"])}'
 
     hero = f'''<section class="hz" aria-label="Κύρια θέματα">
@@ -75,9 +78,6 @@ def build_home(A, E, head, header, footer, ad, POLL, CAL, CATID):
 
     roi = "".join(f'<li><time>{E(a["date"])}</time><a href="{u(a)}">{E(a["title"])}</a></li>' for a in A[:14])
     pop = "".join(f'<li><b>{k+1}</b><a href="{u(a)}">{E(a["title"])}</a></li>' for k, a in enumerate(A[:8]))
-
-    def pc(a):  # όνομα φωτογράφου κάτω από τη μικρογραφία
-        return f'<small class="pc">Φωτ.: {E(a["img"]["au"])}</small>' if a["img"].get("src") else ""
 
     def card(a, big=False, kick=True):
         return (f'<article class="cd{" big" if big else ""}"><a href="{u(a)}"><img src="{E(a["img"]["u"])}" alt="" loading="lazy">{pc(a)}'
