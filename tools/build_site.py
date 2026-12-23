@@ -85,6 +85,9 @@ footer p{margin:6px 0 0;opacity:.75;max-width:52ch}
 footer .fl{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-weight:700}
 """
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
+# Πολύ σύντομα άρθρα: μένουν στο site για τους αναγνώστες, αλλά όχι στη Google (AdSense «περιεχόμενο χαμηλής αξίας»)
+MIN_WORDS=150
+def thin(a): return len(" ".join(a["body"]).split())<MIN_WORDS
 def head(title,desc,root,img=None,url=None,typ="website",extra=""):
     if img and img.startswith("/"): img="https://skgnews24.gr"+img  # τα social και η Google θέλουν πλήρη διεύθυνση
     og=f'<meta property="og:site_name" content="SKG News"><meta property="og:type" content="{typ}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="el_GR"><meta name="twitter:card" content="summary_large_image">'+(f'<meta property="og:image" content="{E(img)}"><meta name="twitter:image" content="{E(img)}">' if img else '')+(f'<meta property="og:url" content="{E(url)}"><link rel="canonical" href="{E(url)}">' if url else '')
@@ -282,7 +285,7 @@ for i,a in enumerate(A):
         _gal[v.get("pos",1)-1]+=f'<figure class="hero vid"><video controls playsinline preload="metadata"{(" poster=\""+E(v["poster"])+"\"") if v.get("poster") else ""} style="width:100%;max-height:820px;border-radius:12px;display:block;margin:0 auto;background:#000"><source src="{E(v["file"])}" type="video/mp4"></video>{("<figcaption>"+E(v["cap"])+"</figcaption>") if v.get("cap") else ""}</figure>'
     body="".join((f"<h2 class=\"bh\">{E(p[3:])}</h2>" if p.startswith("## ") else f"<p>{E(p)}</p>")+(ad("../") if j==0 or j==_adpos else "")+(_rahtml if j==_rapos else "")+(_mhtml if j==_mpos else "")+_gal.get(j,"") for j,p in enumerate(a["body"]))
     src=" · ".join(f'<a href="{E(u)}" rel="noopener">{E(n)}</a>' for n,u in a["src"])
-    page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra)+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+SHARE_CSS+f'''
+    page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra).replace('<meta name="robots" content="max-image-preview:large">','<meta name="robots" content="noindex,follow">' if thin(a) else '<meta name="robots" content="max-image-preview:large">')+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+SHARE_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
 <article class="art"><span class="kick">{E(a["cat"])}</span>{('<span class="spb">Χορηγούμενο · σε συνεργασία με '+E(a["sponsor"]["name"])+'</span>') if a.get("sponsor") else ""}<h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>{_share(a)}
 {_video(a)}<figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: {(f'<a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})' if a["img"].get("src") else E(a["img"]["au"]))}</figcaption></figure>
@@ -393,13 +396,13 @@ print("built",len(A),"articles")
 _urls=["https://skgnews24.gr/"]+[f"https://skgnews24.gr/{c}" for c in CATID.values()]+["https://skgnews24.gr/psifoforia","https://skgnews24.gr/newsletter","https://skgnews24.gr/diafimisi","https://skgnews24.gr/sxetika","https://skgnews24.gr/steile"]+(["https://skgnews24.gr/xristougenna"] if _XON else [])
 _sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 _sm+="".join(f"<url><loc>{u}</loc><changefreq>hourly</changefreq></url>\n" for u in _urls)
-_sm+="".join(f"<url><loc>https://skgnews24.gr/arthra/{a['slug']}</loc><lastmod>{a['date_iso']}</lastmod></url>\n" for a in A)
+_sm+="".join(f"<url><loc>https://skgnews24.gr/arthra/{a['slug']}</loc><lastmod>{a['date_iso']}</lastmod></url>\n" for a in A if not thin(a))
 _sm+="</urlset>\n"
 open(f"{OUT}/sitemap.xml","w").write(_sm)
 import datetime as _dt
 _cut=(_dt.date.today()-_dt.timedelta(days=2)).isoformat()
 _ns='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'
-_ns+="".join(f'<url><loc>https://skgnews24.gr/arthra/{a["slug"]}</loc><news:news><news:publication><news:name>SKG News</news:name><news:language>el</news:language></news:publication><news:publication_date>{a.get("pub") or a["date_iso"]+"T00:30:00+02:00"}</news:publication_date><news:title>{E(a["title"])}</news:title></news:news></url>\n' for a in A if a["date_iso"]>=_cut)
+_ns+="".join(f'<url><loc>https://skgnews24.gr/arthra/{a["slug"]}</loc><news:news><news:publication><news:name>SKG News</news:name><news:language>el</news:language></news:publication><news:publication_date>{a.get("pub") or a["date_iso"]+"T00:30:00+02:00"}</news:publication_date><news:title>{E(a["title"])}</news:title></news:news></url>\n' for a in A if a["date_iso"]>=_cut and not thin(a))
 _ns+="</urlset>\n"
 open(f"{OUT}/news-sitemap.xml","w").write(_ns)
 _ab=head("Ποιοι είμαστε | SKG News","Το SKG News είναι ειδησεογραφικό site από τη Θεσσαλονίκη για όλη την Ελλάδα.","",url="https://skgnews24.gr/sxetika")+header("")+'''<main class="wrap" style="max-width:760px;padding-block:32px"><h1 style="font-size:clamp(32px,5vw,48px)">Ποιοι είμαστε</h1>
