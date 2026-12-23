@@ -26,6 +26,11 @@ for _a in A:
         _m=_re.search(r"/commons/thumb/[0-9a-f]/[0-9a-f]{2}/([^/]+)/(?:lossy-)?(?:page\d+-)?\d+px-([^/?]+)$",_u)
         if not _m or not (_m.group(2)==_m.group(1) or _m.group(2).startswith(_m.group(1))):
             _bad.append((_a["slug"],_u))
+# Κάθε φωτογραφία του Commons θέλει το όνομα του φωτογράφου (img.au) — σταματά μόνο όταν χτίζει συντάκτης, όχι στο GitHub
+import os as _os
+_noau=[_a["slug"] for _a in A if "wikimedia.org" in _a.get("img",{}).get("u","") and (_a["img"].get("au") or "").strip().lower() in ("","wikimedia commons","wikimedia commons user","commons","own work","unknown","άγνωστος","αρχείο")]
+for _s in _noau: print("ΛΕΙΠΕΙ ΦΩΤΟΓΡΑΦΟΣ (βάλε στο img.au το Artist του Commons, αλλιώς τον χρήστη που ανέβασε το αρχείο):",_s,file=_sys.stderr)
+if _noau and not _os.environ.get("GITHUB_ACTIONS"): _sys.exit(1)
 if _bad:
     for _s,_u in _bad: print("ΛΑΘΟΣ URL ΦΩΤΟΓΡΑΦΙΑΣ:",_s,_u,file=_sys.stderr)
     _sys.exit(1)
@@ -288,7 +293,7 @@ for i,a in enumerate(A):
     page=head(a["title"],a["lead"],"../",img=a["img"]["u"],url=f"https://skgnews24.gr/arthra/{a['slug']}",typ="article",extra=_extra).replace('<meta name="robots" content="max-image-preview:large">','<meta name="robots" content="noindex,follow">' if thin(a) else '<meta name="robots" content="max-image-preview:large">')+header("../")+'<div class="wrap">'+ad("../")+'</div>'+ART_CSS+SHARE_CSS+f'''
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
 <article class="art"><span class="kick">{E(a["cat"])}</span>{('<span class="spb">Χορηγούμενο · σε συνεργασία με '+E(a["sponsor"]["name"])+'</span>') if a.get("sponsor") else ""}<h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>{_share(a)}
-{_video(a)}<figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])} · Φωτ.: {(f'<a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})' if a["img"].get("src") else E(a["img"]["au"]))}</figcaption></figure>
+{_video(a)}<figure class="hero"><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])}{"" if a["img"]["cap"].startswith("Γραφικό SKG") and a["img"]["au"]=="SKG News" else " · Φωτ.: "}{"" if a["img"]["cap"].startswith("Γραφικό SKG") and a["img"]["au"]=="SKG News" else (f'<a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})' if a["img"].get("src") else E(a["img"]["au"]))}</figcaption></figure>
 <div class="body" style="margin-top:24px">{body}</div>{_spon(a)}{_share(a,True)}
 <h2 class="relh">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}"><img src="{E(b["img"]["u"])}" alt="" loading="lazy"><div><small>{E(b["cat"])} · {E(b["date"])}</small><span>{E(b["title"])}</span></div></a>' for b in others)}</div>
 </article>
@@ -308,6 +313,8 @@ try: _cal=[c for c in json.load(open(f"{OUT}/data/calendar.json")) if c["date"]>
 except Exception: _cal=[]
 CAL=('<div class="cal" aria-label="Επόμενες ημερομηνίες" style="margin-bottom:18px">'+"".join(f'<div><b>{E(c["label"])}</b><span>{E(c["day"])}<small>{E(c["text"])}</small></span></div>' for c in _cal)+'</div>') if _cal else ''
 L=A[0]
+_AU={a["img"]["u"]:a["img"].get("au","") for a in A if a["img"].get("src")}
+def _thc(u): return f'<small class="thc">Φωτ.: {E(_AU[u])}</small>' if _AU.get(u) else ""
 feed=[{"t":a["title"],"k":a["cat"],"d":a["lead"],"u":f"/arthra/{a['slug']}","im":a["img"]["u"],"id":""} for a in A[1:16]]
 _seen=set()
 for f in feed:
@@ -317,7 +324,7 @@ def item(f,i):
     idattr=f' id="{f["id"]}"' if f.get("id") else ""
     if "v" in f:
         return f'<article class="story"{idattr}><img src="img/clip{f["v"]}.jpg" alt="" class="vthumb" tabindex="0" data-v="{f["v"]}"><div><span class="kick">{E(f["k"])}</span><h2>{E(f["t"])}</h2><p>{E(f["d"])}</p><button type="button" data-v="{f["v"]}">▶ Δες το βίντεο</button></div></article>'
-    return f'<article class="story text"{idattr}><a href="{f["u"]}" class="th"><img src="{E(f["im"])}" alt="" loading="lazy"></a><div><span class="kick">{E(f["k"])}</span><h2><a href="{f["u"]}">{E(f["t"])}</a></h2><p>{E(f["d"])}</p><a class="rm" href="{f["u"]}">Διαβάστε περισσότερα →</a></div></article>'
+    return f'<article class="story text"{idattr}><a href="{f["u"]}" class="th"><img src="{E(f["im"])}" alt="" loading="lazy">{_thc(f.get("im",""))}</a><div><span class="kick">{E(f["k"])}</span><h2><a href="{f["u"]}">{E(f["t"])}</a></h2><p>{E(f["d"])}</p><a class="rm" href="{f["u"]}">Διαβάστε περισσότερα →</a></div></article>'
 feedhtml="".join(item(f,i)+(ad("") if i in (1,3) else "") for i,f in enumerate(feed))
 from home import build_home
 idx=build_home(A,E,head,header,footer,ad,POLL,CAL,CATID)
@@ -329,7 +336,7 @@ for cname,cid in CATID.items():
     arts=[a for a in A if a["cat"]==cname]
     lst="".join(item({"t":a["title"],"k":a["date"],"d":a["lead"],"u":f"/arthra/{a['slug']}","im":a["img"]["u"]},i)+(ad("") if i in (1,4) else "") for i,a in enumerate(arts)) or '<p style="padding-block:24px;color:var(--soft)">Σύντομα νέα άρθρα σε αυτή την κατηγορία.</p>'
     pg=head(f"{cname} | SKG News",f"Όλες οι ειδήσεις για {cname} από το SKG News.","",url=f"https://skgnews24.gr/{cid}")+header("")+f'''<div class="wrap">{ad("")}</div>
-<style>.story{{display:grid;gap:18px;padding-block:20px;border-bottom:1px solid var(--line)}}.story.text{{grid-template-columns:200px minmax(0,1fr)}}.story .th img{{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--ad)}}@media(max-width:560px){{.story.text{{grid-template-columns:minmax(0,1fr)}}}}.story h2{{font-size:clamp(22px,2.6vw,28px)}}.story h2 a:hover{{color:var(--red)}}.story p{{margin:10px 0 0;color:var(--soft)}}.rm{{display:inline-block;margin-top:10px;font-weight:700;color:var(--red)}}.ch{{padding-block:28px 8px}}.ch h1{{font-size:clamp(34px,5vw,54px)}}.ch p{{color:var(--soft);margin:8px 0 0}}</style>
+<style>.story{{display:grid;gap:18px;padding-block:20px;border-bottom:1px solid var(--line)}}.story.text{{grid-template-columns:200px minmax(0,1fr)}}.story .th{{text-decoration:none}}.story .thc{{display:block;font-size:12px;line-height:1.3;margin-top:4px;color:var(--soft);overflow-wrap:anywhere}}.story .th img{{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--ad)}}@media(max-width:560px){{.story.text{{grid-template-columns:minmax(0,1fr)}}}}.story h2{{font-size:clamp(22px,2.6vw,28px)}}.story h2 a:hover{{color:var(--red)}}.story p{{margin:10px 0 0;color:var(--soft)}}.rm{{display:inline-block;margin-top:10px;font-weight:700;color:var(--red)}}.ch{{padding-block:28px 8px}}.ch h1{{font-size:clamp(34px,5vw,54px)}}.ch p{{color:var(--soft);margin:8px 0 0}}</style>
 <main class="wrap"><div class="ch"><h1>{E(cname)}</h1><p>{len(arts)} {"άρθρο" if len(arts)==1 else "άρθρα"}</p></div>{FCM if cid=="kairos" else ""}
 <div class="cols"><div>{lst}</div><aside><div class="sticky">{ad("","box")}<h2 class="sec">Δημοφιλή</h2><ol class="most">{"".join(f'<li><a href="/arthra/{b["slug"]}">{E(b["title"])}</a></li>' for b in A[:4])}</ol></div></aside></div></main>
 '''+footer("")+(FCS if cid=="kairos" else "")

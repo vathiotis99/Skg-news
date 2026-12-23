@@ -148,6 +148,17 @@ def render(a, out):
     bw = d.textlength(lbl, font=fb)
     d.rounded_rectangle([W - 64 - bw - 28, H - 84, W - 64, H - 30], radius=8, fill=RED)
     d.text((W - 64 - 14, H - 57), lbl, font=fb, fill="white", anchor="rm")
+    # όνομα φωτογράφου κάτω αριστερά
+    au = (img.get("au") or "").strip()
+    if photo is not None and au and not (textcard and au in ("SKG News", "αρχείο")):
+        cr = "Φωτ.: " + au + ((" / " + img["lic"]) if img.get("src") and img.get("lic") else "")
+        names = ["FiraSans-Regular.ttf", "FiraSans-Medium.ttf", "FiraSans-Bold.ttf", "FiraSans-Black.ttf"]
+        fn = next(n for n in names if any(os.path.exists(os.path.join(p, n)) for p in FONT_DIRS))
+        fc = font(fn, 24)
+        room = W - 64 - bw - 28 - 64 - 24
+        while d.textlength(cr, font=fc) > room and len(cr) > 12:
+            cr = cr[:-2].rstrip() + "…"
+        d.text((64, H - 57), cr, font=fc, fill=(205, 208, 214), anchor="lm")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     im.save(out, "JPEG", quality=86, optimize=True)
     print("ok", out, "(χωρίς φωτογραφία)" if photo is None else "")

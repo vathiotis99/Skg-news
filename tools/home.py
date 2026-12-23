@@ -37,6 +37,7 @@ CSS = """<style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:20px}
 .cd a{display:block}
 .cd img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;display:block;background:var(--ad);margin-bottom:10px}
+.cd .pc{display:block;font-size:11px;line-height:1.3;color:var(--soft);margin:-5px 0 6px;overflow-wrap:anywhere}.hs .pc{display:block;font-size:11px;opacity:.8;margin-top:4px}
 .cd h3{font:700 18px/1.3 Literata,serif;margin:0}
 .cd a:hover h3{color:var(--red)}
 .cd .ck{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--soft)}
@@ -69,14 +70,17 @@ def build_home(A, E, head, header, footer, ad, POLL, CAL, CATID):
     hero = f'''<section class="hz" aria-label="Κύρια θέματα">
 <a class="hm" href="{u(L)}"><img src="{E(L["img"]["u"])}" alt="{E(L["img"]["cap"])}"><small>{cred(L)}</small>
 <div class="bx"><span>{E(L["cat"])}</span><h1>{E(L["title"])}</h1><p>{E(L["lead"])}</p></div></a>
-<div class="hs">{"".join(f'<a href="{u(a)}"><img src="{E(a["img"]["u"])}" alt="" loading="lazy"><div><span>{E(a["cat"])}</span><h2>{E(a["title"])}</h2></div></a>' for a in S)}</div>
+<div class="hs">{"".join(f'<a href="{u(a)}"><img src="{E(a["img"]["u"])}" alt="" loading="lazy"><div><span>{E(a["cat"])}</span><h2>{E(a["title"])}</h2>{pc(a)}</div></a>' for a in S)}</div>
 </section>'''
 
     roi = "".join(f'<li><time>{E(a["date"])}</time><a href="{u(a)}">{E(a["title"])}</a></li>' for a in A[:14])
     pop = "".join(f'<li><b>{k+1}</b><a href="{u(a)}">{E(a["title"])}</a></li>' for k, a in enumerate(A[:8]))
 
+    def pc(a):  # όνομα φωτογράφου κάτω από τη μικρογραφία
+        return f'<small class="pc">Φωτ.: {E(a["img"]["au"])}</small>' if a["img"].get("src") else ""
+
     def card(a, big=False, kick=True):
-        return (f'<article class="cd{" big" if big else ""}"><a href="{u(a)}"><img src="{E(a["img"]["u"])}" alt="" loading="lazy">'
+        return (f'<article class="cd{" big" if big else ""}"><a href="{u(a)}"><img src="{E(a["img"]["u"])}" alt="" loading="lazy">{pc(a)}'
                 f'<time>{E(a["date"])}{(" · <span class=ck>" + E(a["cat"]) + "</span>") if kick else ""}{" · <span class=ck>Χορηγούμενο</span>" if a.get("sponsor") else ""}</time><h3>{E(a["title"])}</h3></a></article>')
 
     import datetime as _dtm
