@@ -28,7 +28,8 @@ CSS = """<style>
 .rl{list-style:none;margin:0;padding:0;max-height:620px;overflow:auto}
 .rl li{border-bottom:1px solid var(--line);padding-block:12px}
 .rl time,.cd time{display:block;color:var(--red);font-size:12px;font-weight:700;margin-bottom:4px}
-.rl a{font-weight:600;line-height:1.4;font-size:15px}.rl a:hover{color:var(--red)}
+.rl a{font-weight:600;line-height:1.4;font-size:15px;display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:start}.rl a:hover{color:var(--red)}
+.rl img{width:96px;height:72px;object-fit:cover;border-radius:8px;background:var(--line)}
 .rl b{color:var(--red);font:800 22px/1 Literata,serif;float:left;margin:2px 10px 0 0}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 .sh h2{font-size:clamp(22px,2.4vw,28px);margin:0;display:flex;align-items:center;gap:10px}
@@ -76,8 +77,10 @@ def build_home(A, E, head, header, footer, ad, POLL, CAL, CATID):
 <div class="hs">{"".join(f'<a href="{u(a)}"><img src="{E(a["img"]["u"])}" alt="" loading="lazy"><div><span>{E(a["cat"])}</span><h2>{E(a["title"])}</h2>{pc(a)}</div></a>' for a in S)}</div>
 </section>'''
 
-    roi = "".join(f'<li><time>{E(a["date"])}</time><a href="{u(a)}">{E(a["title"])}</a></li>' for a in A[:14])
-    pop = "".join(f'<li><b>{k+1}</b><a href="{u(a)}">{E(a["title"])}</a></li>' for k, a in enumerate(A[:8]))
+    # μικρή φωτογραφία δίπλα σε κάθε άρθρο της Ροής/Δημοφιλών (thumbnail 330px των Commons, αλλιώς η κανονική)
+    th = lambda a: E(a["img"]["u"].replace("/1280px-", "/330px-") if "thumb.wikimedia.org" in a["img"]["u"] else a["img"]["u"])
+    roi = "".join(f'<li><a href="{u(a)}"><span class="rt"><time>{E(a["date"])}</time>{E(a["title"])}</span><img src="{th(a)}" alt="" loading="lazy" width="96" height="72" onerror="this.onerror=null;this.src=\'{E(a["img"]["u"])}\'"></a></li>' for a in A[:14])
+    pop = "".join(f'<li><a href="{u(a)}"><span class="rt"><b>{k+1}</b>{E(a["title"])}</span><img src="{th(a)}" alt="" loading="lazy" width="96" height="72" onerror="this.onerror=null;this.src=\'{E(a["img"]["u"])}\'"></a></li>' for k, a in enumerate(A[:8]))
 
     def card(a, big=False, kick=True):
         return (f'<article class="cd{" big" if big else ""}"><a href="{u(a)}"><img src="{E(a["img"]["u"])}" alt="" loading="lazy">{pc(a)}'
