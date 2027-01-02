@@ -3,7 +3,7 @@ import os, datetime as _dt
 from zoneinfo import ZoneInfo
 
 ATH = ZoneInfo("Europe/Athens")
-XMAS_END = _dt.datetime(2027, 1, 7, 0, 0, tzinfo=ATH)  # ο οδηγός κατεβαίνει στο τέλος της 6ης Ιανουαρίου
+XMAS_END = _dt.datetime(2027, 1, 2, 0, 0, tzinfo=ATH)  # καταργήθηκε στις 2/1/2027 με εντολή του χρήστη
 
 
 def xmas_on(now=None):
