@@ -105,7 +105,7 @@ def head(title,desc,root,img=None,url=None,typ="website",extra=""):
 <meta name="description" content="{E(desc)}">
 {og}
 {FONTS}
-<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/style.css?v=8">
 <meta name="robots" content="max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="/icon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{extra}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TWN19HT6M9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-TWN19HT6M9");</script>
@@ -118,7 +118,7 @@ from extra_pages import xmas_on as _xmas_on, XMAS_END as _XEND, build_xmas, buil
 _XMN=(f'<a href="/xristougenna" class="xmn" data-until="{_XEND.isoformat()}" style="color:var(--red)">🎄 Γιορτές</a>' if _xmas_on() else '')
 def header(root):
     return f'''<header class="top"><div class="wrap">
-<div class="bar"><span style="display:flex;align-items:center;gap:12px"><a class="logo" href="/">SKG <b>News</b></a><a class="fb" href="https://www.facebook.com/skgnews24.gr" target="_blank" rel="noopener" aria-label="Το SKG News στο Facebook" title="Ακολουθήστε μας στο Facebook"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19.5v-6.1h2.1l.3-2.4h-2.4V9.5c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.1 1.1-3.1 3.2V11H8.8v2.4h2.1v6.1z" fill="#fff"/></svg></a></span><span class="date" id="today"></span></div>
+<div class="bar"><span style="display:flex;align-items:center;gap:12px"><a class="logo" href="/">SKG <b>News</b></a><a class="fb" href="https://www.facebook.com/skgnews24.gr" target="_blank" rel="noopener" aria-label="Το SKG News στο Facebook" title="Ακολουθήστε μας στο Facebook"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19.5v-6.1h2.1l.3-2.4h-2.4V9.5c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.1 1.1-3.1 3.2V11H8.8v2.4h2.1v6.1z" fill="#fff"/></svg></a></span><form class="srch" action="/anazitisi" role="search"><input type="search" name="q" placeholder="Αναζήτηση άρθρων…" aria-label="Αναζήτηση άρθρων" autocomplete="off"><button type="submit" aria-label="Αναζήτηση"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></form><span class="date" id="today"></span></div>
 <nav aria-label="Κατηγορίες"><a href="/politiki">Πολιτική</a><a href="/thessaloniki">Θεσσαλονίκη</a><a href="/athina">Αθήνα</a><a href="/eparxia">Επαρχία</a><a href="/oikonomia">Οικονομία</a><a href="/omogeneia">Ομογένεια</a><a href="/diethni">Διεθνή</a><a href="/koinonia">Κοινωνία</a><a href="/kairos">Καιρός</a>{_XMN}<a href="/psifoforia">Ψηφοφορία</a><a href="/newsletter">Newsletter</a><a href="/steile">Στείλε είδηση</a><a href="/diafimisi">Διαφήμιση</a><a href="/kairos#prognosi" class="wx" id="wx" aria-label="Πρόγνωση καιρού" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap"></a></nav>
 </div></header>
 '''
@@ -202,6 +202,24 @@ CSS+='''
 /* κάρτες με ονόματα: ολόκληρες, χωρίς κόψιμο */
 img[src*="-card.jpg"]{aspect-ratio:1200/630!important}img[src*="psifoforia"][src*="-card.jpg"]{aspect-ratio:16/9!important}
 .hs img[src*="-card.jpg"]{height:auto;inset:0 0 auto}
+'''
+CSS+=r'''
+/* αναζήτηση */
+.srch{display:flex;align-items:center;flex:1;max-width:340px;margin-inline:16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);overflow:hidden}
+.srch input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:9px 4px 9px 16px;outline:none;-webkit-appearance:none;appearance:none}
+.srch button{border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:40px;cursor:pointer;display:flex;align-items:center}
+.srch:focus-within{border-color:var(--red);box-shadow:0 0 0 2px rgba(212,35,27,.15)}
+.srch.big{max-width:none;margin:16px 0 8px}.srch.big input{font-size:18px;padding:13px 6px 13px 20px}
+@media(max-width:700px){.bar{flex-wrap:wrap}.bar .srch{order:3;flex-basis:100%;max-width:none;margin:10px 0 0}}
+.sinfo{color:var(--soft);margin:8px 0 14px}
+.sitem{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.sitem img{width:150px;height:100px;object-fit:cover;border-radius:10px;flex:none;background:var(--ad)}
+.sitem small{color:var(--red);font-weight:700;font-size:13px;display:block}
+.sitem b{display:block;font-family:Literata,Georgia,serif;font-size:19px;line-height:1.3;margin-top:2px}
+.sitem p{margin:6px 0 0;color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sitem:hover b{color:var(--red)}
+@media(max-width:560px){.sitem img{width:96px;height:72px}.sitem b{font-size:17px}.sitem p{display:none}}
+.smore{display:block;margin:22px auto 0;min-height:48px;padding:0 24px;border-radius:10px;border:0;background:var(--red);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
 '''
 open(f"{OUT}/style.css","w").write(CSS)
 
@@ -434,5 +452,38 @@ _nl=head("Newsletter | SKG News","Οι σημαντικότερες ειδήσε
 .nlgo{{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;margin-top:24px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:17px}}
 .nlprev{{padding-left:22px;margin-top:14px}}.nlprev li{{padding:10px 0;border-bottom:1px solid var(--line)}}.nlprev a{{font-weight:700;font-family:Literata,Georgia,serif;font-size:18px;line-height:1.3}}.nlprev small{{display:block;color:var(--red);font:700 13px Inter,sans-serif}}</style>'''+footer("")
 open(f"{OUT}/newsletter.html","w").write(_nl)
+
+# ---- Αναζήτηση: ελαφρύ ευρετήριο + σελίδα /anazitisi ----
+def _sthumb(u):
+    return u.replace("/1280px-","/330px-") if "/1280px-" in u else u
+_SI=[[a["slug"],a.get("card_title") or a["title"],a["cat"],a.get("date",""),a["lead"][:260],_sthumb(a["img"]["u"])] for a in A]
+json.dump(_SI,open(f"{OUT}/data/search.json","w"),ensure_ascii=False,separators=(",",":"))
+_SICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
+_SJS=r"""<script>
+(function(){
+const N=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ς/g,"σ");
+const H=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const q=new URLSearchParams(location.search).get("q")||"",inp=document.getElementById("sq"),info=document.getElementById("sinfo"),out=document.getElementById("sout"),more=document.getElementById("smore");
+inp.value=q;document.querySelectorAll("header .srch input").forEach(i=>i.value=q);
+if(!q.trim()){info.textContent="Γράψτε μία ή περισσότερες λέξεις για να βρείτε άρθρα.";inp.focus();return;}
+const W=N(q).split(/[\s,.;:!?«»"'()-]+/).filter(w=>w.length>0).map(w=>w.length>4?w.replace(/(εων|ων|ου|οι|ες|ασ|ησ|οσ|εισ|α|ε|η|ι|ο|υ|ω|σ)$/,""):w);
+info.textContent="Αναζήτηση…";
+fetch("/data/search.json?v="+Math.floor(Date.now()/600000)).then(r=>r.json()).then(D=>{
+ const R=[];D.forEach((d,i)=>{const t=N(d[1]),c=N(d[2]),l=N(d[4]);let sc=0;for(const w of W){if(t.includes(w))sc+=3;else if(c.includes(w))sc+=2;else if(l.includes(w))sc+=1;else return;}R.push([sc,i,d]);});
+ R.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+ document.title=q+" – Αναζήτηση | SKG News";
+ if(!R.length){info.innerHTML="Δεν βρέθηκαν άρθρα για «"+H(q)+"». Δοκιμάστε λιγότερες ή διαφορετικές λέξεις.";return;}
+ info.innerHTML="<b>"+R.length+"</b> "+(R.length==1?"άρθρο":"άρθρα")+" για «"+H(q)+"»";
+ let n=0;const show=()=>{out.insertAdjacentHTML("beforeend",R.slice(n,n+20).map(([s,i,d])=>'<a class="sitem" href="/arthra/'+d[0]+'"><img src="'+H(d[5])+'" alt="" loading="lazy" width="150" height="100"><div><small>'+H(d[2])+" · "+H(d[3])+"</small><b>"+H(d[1])+"</b><p>"+H(d[4])+"</p></div></a>").join(""));n+=20;more.hidden=n>=R.length;};
+ more.onclick=show;show();
+}).catch(()=>{info.textContent="Η αναζήτηση δεν είναι διαθέσιμη αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγο.";});
+})();
+</script>"""
+_sp=(head("Αναζήτηση | SKG News","Αναζητήστε άρθρα του SKG News με λέξεις-κλειδιά.","",url="https://skgnews24.gr/anazitisi")+header("")
+ +'<main class="wrap sres" style="max-width:860px;padding-block:28px"><h1 style="font-size:clamp(28px,4.5vw,40px)">Αναζήτηση</h1>'
+ +'<form class="srch big" action="/anazitisi" role="search"><input type="search" name="q" id="sq" placeholder="Γράψτε λέξεις, π.χ. Θεσσαλονίκη μετρό" aria-label="Αναζήτηση άρθρων" autocomplete="off"><button type="submit" aria-label="Αναζήτηση">'+_SICON+'</button></form>'
+ +'<p id="sinfo" class="sinfo" role="status" aria-live="polite"></p><div id="sout"></div><button id="smore" class="smore" hidden>Περισσότερα αποτελέσματα</button></main>'
+ +_SJS+footer(""))
+open(f"{OUT}/anazitisi.html","w").write(_sp)
 open(f"{OUT}/robots.txt","w").write("User-agent: *\nAllow: /\nDisallow: /kodikas\nDisallow: /tools/\nDisallow: /admin/\n\nSitemap: https://skgnews24.gr/sitemap.xml\nSitemap: https://skgnews24.gr/news-sitemap.xml\n")
 _fill_ads()
