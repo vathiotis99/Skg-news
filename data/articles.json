@@ -34,7 +34,7 @@
   },
   "date": "2 Ιανουαρίου 2027",
   "date_iso": "2027-01-02",
-  "pub": "2027-01-02T16:30:00+02:00"
+  "pub": "2027-01-02T16:00:00+02:00"
  },
  {
   "slug": "red-code-dytiki-ellada-ionio-ipeiros-messinia-kindynos-plimmyron-kyriaki-deftera-emy",
@@ -69,7 +69,7 @@
   },
   "date": "2 Ιανουαρίου 2027",
   "date_iso": "2027-01-02",
-  "pub": "2027-01-02T16:30:00+02:00"
+  "pub": "2027-01-02T16:00:00+02:00"
  },
  {
   "slug": "xeimerines-ekptoseis-2027-11-ianouariou-28-fevrouariou-anoixtes-kyriakes-17-24-posokanei",
@@ -96,15 +96,15 @@
   ],
   "src": [],
   "img": {
-   "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/The_Minion_historical_department_store_of_Athens..jpg/1280px-The_Minion_historical_department_store_of_Athens..jpg",
-   "cap": "Εμπορικό κτίριο στο κέντρο της Αθήνας (φωτογραφία αρχείου)",
-   "au": "athenswalk",
-   "lic": "CC0",
-   "src": "https://commons.wikimedia.org/wiki/File:The_Minion_historical_department_store_of_Athens..jpg"
+   "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Ermou_Street_on_December_17%2C_2020.jpg/1280px-Ermou_Street_on_December_17%2C_2020.jpg",
+   "cap": "Η Ερμού, ο πιο εμπορικός δρόμος της Αθήνας (φωτογραφία αρχείου)",
+   "au": "George E. Koronaios",
+   "lic": "CC BY-SA 4.0",
+   "src": "https://commons.wikimedia.org/wiki/File:Ermou_Street_on_December_17,_2020.jpg"
   },
   "date": "2 Ιανουαρίου 2027",
   "date_iso": "2027-01-02",
-  "pub": "2027-01-02T16:30:00+02:00"
+  "pub": "2027-01-02T16:00:00+02:00"
  },
  {
   "slug": "vevilosi-tafou-pavlou-fyssa-schisto-espasan-marmara-magda-fyssa-katagelia",
@@ -139,7 +139,7 @@
   },
   "date": "2 Ιανουαρίου 2027",
   "date_iso": "2027-01-02",
-  "pub": "2027-01-02T16:30:00+02:00"
+  "pub": "2027-01-02T16:00:00+02:00"
  },
  {
   "slug": "thessaloniki-aei-2027-apth-pamak-dipae-nea-programmata-ktiria-kentro-ereynas-prytaneis",
@@ -175,7 +175,7 @@
   },
   "date": "2 Ιανουαρίου 2027",
   "date_iso": "2027-01-02",
-  "pub": "2027-01-02T16:30:00+02:00"
+  "pub": "2027-01-02T16:00:00+02:00"
  },
  {
   "slug": "ekrixeis-akrotiri-kypros-vretaniki-vasi-synagermos-lemesos-vinteo",
