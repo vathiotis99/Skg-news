@@ -261,6 +261,10 @@ def _video(a):
         emb="https://www.facebook.com/plugins/video.php?href="+_up.quote(_fu,safe="")+"&show_text=false"
         cap=f'<figcaption>{E(v.get("cap",""))}</figcaption>'
         return f'<figure class="hero vid"><iframe src="{emb}" title="{E(v.get("cap","Βίντεο"))}" loading="lazy" allowfullscreen scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" style="width:100%;max-width:400px;aspect-ratio:9/16;border:0;border-radius:12px;display:block;margin:0 auto;background:#000"></iframe>{cap}</figure>'
+    tw=_re.search(r"(?:x|twitter)\.com/\w+/status/(\d+)",v.get("u",""))
+    if tw:
+        cap=f'<figcaption>{E(v.get("cap",""))} · <a href="{E(v["u"])}" rel="noopener" target="_blank">Δείτε το στο X</a></figcaption>'
+        return f'<figure class="hero vid"><iframe src="https://platform.twitter.com/embed/Tweet.html?id={tw.group(1)}&amp;lang=el&amp;dnt=true" title="{E(v.get("cap","Βίντεο"))}" allowfullscreen scrolling="no" style="width:100%;max-width:480px;height:{int(v.get("h",705))}px;border:0;display:block;margin:0 auto;background:#fff"></iframe>{cap}</figure>'
     m=_re.search(r"instagram\.com/(?:[\w.]+/)?(reel|p)/([\w-]+)",v.get("u",""))
     if not m: return ""
     emb=f"https://www.instagram.com/{m.group(1)}/{m.group(2)}/embed/"
