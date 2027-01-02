@@ -96,6 +96,43 @@ function top_() {
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 
+// ---- Συμφωνώ / Διαφωνώ ανά άρθρο (κουμπιά κάτω από κάθε άρθρο) ----
+function reacts_() { return sheet_('Reactions', ['Άρθρο', 'Συμφωνώ', 'Διαφωνώ']); }
+function reactRow_(sh, slug, create) {
+  var cache = CacheService.getScriptCache(), key = 'rxrow:' + slug, row = +cache.get(key) || 0;
+  if (row && sh.getRange(row, 1).getValue() !== slug) row = 0;
+  if (!row) { var f = sh.getRange('A:A').createTextFinder(slug).matchEntireCell(true).findNext(); row = f ? f.getRow() : 0; }
+  if (!row && create) { sh.appendRow([slug, 0, 0]); row = sh.getLastRow(); }
+  if (row) cache.put(key, String(row), 21600);
+  return row;
+}
+function reactGet_(slug) {
+  if (!/^[a-z0-9-]{3,120}$/.test(slug)) return out_({ error: 'slug' });
+  var cache = CacheService.getScriptCache(), c = cache.get('rx:' + slug);
+  if (c) return out_(JSON.parse(c));
+  var sh = reacts_(), row = reactRow_(sh, slug, false), res = { ok: true, up: 0, down: 0 };
+  if (row) { var v = sh.getRange(row, 2, 1, 2).getValues()[0]; res.up = +v[0] || 0; res.down = +v[1] || 0; }
+  cache.put('rx:' + slug, JSON.stringify(res), 300);
+  return out_(res);
+}
+function react_(p) {
+  var slug = String(p.s || ''), v = String(p.v || ''), prev = String(p.prev || '');
+  if (!/^[a-z0-9-]{3,120}$/.test(slug)) return out_({ error: 'slug' });
+  if (['up', 'down'].indexOf(v) < 0 || ['', 'up', 'down'].indexOf(prev) < 0) return out_({ error: 'v' });
+  if (v === prev) return reactGet_(slug);
+  var res, lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = reacts_(), row = reactRow_(sh, slug, true), r = sh.getRange(row, 2, 1, 2), x = r.getValues()[0];
+    var up = +x[0] || 0, down = +x[1] || 0;
+    if (v === 'up') up++; else down++;
+    if (prev === 'up') up = Math.max(0, up - 1); else if (prev === 'down') down = Math.max(0, down - 1);
+    r.setValues([[up, down]]);
+    res = { ok: true, up: up, down: down };
+    CacheService.getScriptCache().put('rx:' + slug, JSON.stringify(res), 300);
+  } finally { lock.releaseLock(); }
+  return out_(res);
+}
+
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'hit') return hit_(String(p.s || ''));
@@ -103,6 +140,8 @@ function doGet(e) {
   if (p.action === 'unsub') return unsub_(p);
   if (p.action === 'top') return top_();
   if (p.action === 'stats') return stats_();
+  if (p.action === 'react') return react_(p);
+  if (p.action === 'reacts') return reactGet_(String(p.s || ''));
   if (p.action !== 'vote') return out_(results_());
   var email = String(p.email || '').trim().toLowerCase();
   var choice = String(p.choice || '');

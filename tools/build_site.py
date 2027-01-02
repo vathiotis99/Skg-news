@@ -221,6 +221,23 @@ CSS+=r'''
 @media(max-width:560px){.sitem img{width:96px;height:72px}.sitem b{font-size:17px}.sitem p{display:none}}
 .smore{display:block;margin:22px auto 0;min-height:48px;padding:0 24px;border-radius:10px;border:0;background:var(--red);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
 '''
+CSS+=r'''
+/* Συμφωνώ / Διαφωνώ */
+.rx{margin-top:32px;padding:22px;border:1px solid var(--line);border-radius:16px;text-align:center}
+.rx h2{font-size:22px;margin:0 0 14px}
+.rxb{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.rxb button{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 24px;border-radius:999px;font:700 17px Inter,sans-serif;cursor:pointer;background:var(--bg);transition:transform .1s}
+.rxb button:active{transform:scale(.96)}
+.rxu{color:#15803d;border:2px solid #16a34a}.rxu:hover,.rxu[aria-pressed="true"]{background:#16a34a;color:#fff}
+.rxd{color:#c81e1e;border:2px solid #dc2626}.rxd:hover,.rxd[aria-pressed="true"]{background:#dc2626;color:#fff}
+.rxres{max-width:460px;margin:18px auto 0}
+.rxl{display:flex;justify-content:space-between;font-weight:700;font-size:15px}.rxl .g{color:#15803d}.rxl .r{color:#c81e1e}.rxl b{font-size:20px;margin-left:4px}
+.rxbar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--line);margin-top:8px}
+.rxbu{background:#16a34a;transition:width .4s}.rxbd{background:#dc2626;transition:width .4s}
+.rxt{display:block;color:var(--soft);margin-top:6px}
+.rxm{color:var(--soft);margin:10px 0 0;min-height:1.2em}
+@media(max-width:560px){.rx{padding:18px 12px}.rxb{flex-wrap:nowrap;gap:8px}.rxb button{flex:1;justify-content:center;padding:0 10px;font-size:16px;gap:8px}}
+'''
 open(f"{OUT}/style.css","w").write(CSS)
 
 ART_CSS='''<style>
@@ -246,6 +263,40 @@ ART_CSS='''<style>
 .more a:hover span,.more a:active span{color:var(--red)}
 </style>'''
 import re as _re, urllib.parse as _up
+_RX_UP='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>'
+_RX_DN='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>'
+_RX_JS=r"""<script>(function(){
+const box=document.getElementById("rx");if(!box)return;const s=box.dataset.s,ep=box.dataset.ep,K="rx:"+s;
+let mine=null;try{mine=localStorage.getItem(K)}catch(e){}
+const u=box.querySelector(".rxu"),d=box.querySelector(".rxd"),res=box.querySelector(".rxres"),msg=box.querySelector(".rxm");
+function draw(up,down){
+ u.setAttribute("aria-pressed",mine==="up");d.setAttribute("aria-pressed",mine==="down");
+ if(!mine){res.hidden=true;return;}
+ const t=up+down,pu=t?Math.round(up*100/t):0,pd=t?100-pu:0;
+ res.hidden=false;
+ res.querySelector(".rxpu").textContent=pu+"%";res.querySelector(".rxpd").textContent=pd+"%";
+ res.querySelector(".rxbu").style.width=pu+"%";res.querySelector(".rxbd").style.width=pd+"%";
+ res.querySelector(".rxt").textContent=t===1?"1 ψήφος":t.toLocaleString("el-GR")+" ψήφοι";
+}
+let cur={up:0,down:0};
+fetch(ep+"?action=reacts&s="+s).then(r=>r.json()).then(j=>{if(!j||!j.ok||typeof j.up!=="number")return;cur=j;box.hidden=false;draw(j.up,j.down);}).catch(()=>{});
+function vote(v){
+ if(mine===v)return;const prev=mine||"";
+ if(v==="up")cur.up++;else cur.down++;if(prev==="up")cur.up=Math.max(0,cur.up-1);else if(prev==="down")cur.down=Math.max(0,cur.down-1);
+ mine=v;try{localStorage.setItem(K,v)}catch(e){}
+ draw(cur.up,cur.down);msg.textContent=prev?"Η ψήφος σας άλλαξε.":"Ευχαριστούμε για την ψήφο σας!";
+ fetch(ep+"?action=react&s="+s+"&v="+v+"&prev="+prev).then(r=>r.json()).then(j=>{if(j&&j.ok){cur=j;draw(j.up,j.down);}}).catch(()=>{});
+}
+u.onclick=()=>vote("up");d.onclick=()=>vote("down");
+})();</script>"""
+def _react(a):
+    return (f'<section class="rx" id="rx" data-s="{a["slug"]}" data-ep="{E(_EP)}" hidden aria-label="Συμφωνείτε με το άρθρο;">'
+            '<h2>Συμφωνείτε με το άρθρο;</h2><div class="rxb">'
+            f'<button type="button" class="rxu" aria-pressed="false">{_RX_UP}<span>Συμφωνώ</span></button>'
+            f'<button type="button" class="rxd" aria-pressed="false">{_RX_DN}<span>Διαφωνώ</span></button></div>'
+            '<div class="rxres" hidden><div class="rxl"><span class="g">Συμφωνούν <b class="rxpu">0%</b></span><span class="r">Διαφωνούν <b class="rxpd">0%</b></span></div>'
+            '<div class="rxbar"><i class="rxbu"></i><i class="rxbd"></i></div><small class="rxt"></small></div>'
+            '<p class="rxm" role="status" aria-live="polite"></p></section>'+_RX_JS)
 def _share(a,bottom=False):
     u=f"https://skgnews24.gr/arthra/{a['slug']}"; q=__import__("urllib.parse").parse.quote
     fb=f"https://www.facebook.com/sharer/sharer.php?u={q(u,safe='')}"
@@ -316,7 +367,7 @@ for i,a in enumerate(A):
 <main class="wrap"><div class="cols" style="border:0;padding-top:0">
 <article class="art"><span class="kick">{E(a["cat"])}</span>{('<span class="spb">Χορηγούμενο · σε συνεργασία με '+E(a["sponsor"]["name"])+'</span>') if a.get("sponsor") else ""}<h1>{E(a["title"])}</h1><p class="lead">{E(a["lead"])}</p><div class="meta">SKG News · {E(a["date"])}</div>{_share(a)}
 {_video(a)}<figure class="hero"{" style=display:none" if a["img"].get("hide") else ""}><img src="{E(a["img"]["u"])}" alt="{E(a["img"]["cap"])}"><figcaption>{E(a["img"]["cap"])}{"" if a["img"]["cap"].startswith("Γραφικό SKG") and a["img"]["au"]=="SKG News" else " · Φωτ.: "}{"" if a["img"]["cap"].startswith("Γραφικό SKG") and a["img"]["au"]=="SKG News" else (f'<a href="{E(a["img"]["src"])}" rel="noopener">{E(a["img"]["au"])} / Wikimedia Commons</a> ({E(a["img"]["lic"])})' if a["img"].get("src") else E(a["img"]["au"]))}</figcaption></figure>
-<div class="body" style="margin-top:24px">{body}</div>{_spon(a)}{_share(a,True)}
+<div class="body" style="margin-top:24px">{body}</div>{_react(a)}{_spon(a)}{_share(a,True)}
 <h2 class="relh">Σχετικά άρθρα</h2><div class="more">{"".join(f'<a href="/arthra/{b["slug"]}"><img src="{E(b["img"]["u"])}" alt="" loading="lazy"><div><small>{E(b["cat"])} · {E(b["date"])}</small><span>{E(b["title"])}</span></div></a>' for b in others)}</div>
 </article>
 <aside><div class="sticky">{ad("../","box")}</div></aside>
