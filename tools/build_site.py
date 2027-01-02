@@ -474,7 +474,7 @@ fetch("/data/search.json?v="+Math.floor(Date.now()/600000)).then(r=>r.json()).th
  document.title=q+" – Αναζήτηση | SKG News";
  if(!R.length){info.innerHTML="Δεν βρέθηκαν άρθρα για «"+H(q)+"». Δοκιμάστε λιγότερες ή διαφορετικές λέξεις.";return;}
  info.innerHTML="<b>"+R.length+"</b> "+(R.length==1?"άρθρο":"άρθρα")+" για «"+H(q)+"»";
- let n=0;const show=()=>{out.insertAdjacentHTML("beforeend",R.slice(n,n+20).map(([s,i,d])=>'<a class="sitem" href="/arthra/'+d[0]+'"><img src="'+H(d[5])+'" alt="" loading="lazy" width="150" height="100"><div><small>'+H(d[2])+" · "+H(d[3])+"</small><b>"+H(d[1])+"</b><p>"+H(d[4])+"</p></div></a>").join(""));n+=20;more.hidden=n>=R.length;};
+ let n=0;const show=()=>{out.insertAdjacentHTML("beforeend",R.slice(n,n+20).map(([s,i,d])=>'<a class="sitem" href="/arthra/'+d[0]+'"><img src="'+H(d[5])+'" alt="" loading="lazy" width="150" height="100" onerror="if(this.src.includes(\'/330px-\'))this.src=this.src.replace(\'/330px-\',\'/1280px-\')"><div><small>'+H(d[2])+" · "+H(d[3])+"</small><b>"+H(d[1])+"</b><p>"+H(d[4])+"</p></div></a>").join(""));n+=20;more.hidden=n>=R.length;};
  more.onclick=show;show();
 }).catch(()=>{info.textContent="Η αναζήτηση δεν είναι διαθέσιμη αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγο.";});
 })();
